@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mesa de controle · Copa Madeiras</title>
+<meta name="theme-color" content="#0c120e">
+<meta name="robots" content="noindex">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE   ferramenta de operação ao vivo: zero dúvida, um toque por ação
+IDEA    mesa de placar de transmissão esportiva, no celular do moderador
+PICTURE o próprio placar ao vivo, enorme, com dois botões +1 do tamanho do polegar
+COLOUR  quase-preto da marca; laranja = ação principal; vermelho = ao vivo; mostarda = atenção
+TYPE    Anton para placar e nomes, Barlow Condensed para rótulos e botões
+*/
+:root{
+  color-scheme:dark;
+  --bg:#0c120e; --bg2:#111a14; --panel:#151f19; --panel2:#1c2821; --line:rgba(243,234,216,.10); --line2:rgba(243,234,216,.18);
+  --ink:#f3ead8; --muted:#aaa58f; --dim:#6f6f5f;
+  --orange:#f28a1f; --mustard:#e0a83c; --red:#b7372b; --live:#ff4040; --ok:#3f9a5b;
+  --display:'Anton',Impact,'Arial Narrow Bold',sans-serif;
+  --cond:'Barlow Condensed','Arial Narrow',sans-serif;
+  --slant:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 'Barlow',system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--mustard);outline-offset:2px}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:rgba(12,18,14,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top img{width:38px;height:auto}
+.top h1{margin:0;font:400 22px/1 var(--display);text-transform:uppercase;flex:1}
+.top .who{font:700 14px var(--cond);color:var(--muted);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
+.sync{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
+.sync.busy{background:var(--mustard)}
+main{max-width:720px;margin:0 auto;padding:14px 14px 40px}
+section{margin-bottom:22px}
+h2{margin:0 0 10px;font:800 18px var(--cond);text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
+h2 .dot{width:10px;height:10px;border-radius:50%;background:var(--live);animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.3}}
+.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 16px;border:0;cursor:pointer;font:800 17px var(--cond);text-transform:uppercase;background:var(--panel2);color:var(--ink);text-decoration:none;touch-action:manipulation}
+.b:active{transform:translateY(1px);filter:brightness(1.15)}
+.b.pri{background:var(--orange);color:#1d1004;clip-path:var(--slant);padding:0 22px}
+.b.ok{background:var(--ok);color:#06210f}
+.b.warn{background:var(--mustard);color:#1d1004}
+.b.danger{background:var(--red);color:#fff}
+.b.line{background:transparent;box-shadow:inset 0 0 0 2px var(--line2)}
+.b.sm{min-height:40px;font-size:15px;padding:0 12px}
+.b[disabled]{opacity:.4;pointer-events:none}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row > .b{flex:1 1 auto}
+.card{background:var(--panel);padding:14px}
+.meta{font:700 15px var(--cond);text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;gap:10px;margin-bottom:10px}
+.meta b{color:var(--live)}
+/* placar ao vivo */
+.live{border-top:5px solid var(--live)}
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.side{display:flex;flex-direction:column;gap:8px;background:var(--bg2);padding:12px}
+.side .nm{font:400 clamp(20px,5.4vw,30px)/1.05 var(--display);text-transform:uppercase;overflow-wrap:anywhere;min-height:2.1em;display:flex;align-items:flex-end}
+.side .seed{font:700 13px var(--cond);color:var(--dim);text-transform:uppercase}
+.side .sc{font:400 clamp(64px,22vw,112px)/1 var(--display);text-align:center;padding:4px 0}
+.side.lead .sc{color:var(--orange)}
+.plus{min-height:clamp(84px,22vw,110px);font-size:clamp(30px,8vw,40px);font-family:var(--display);font-weight:400;background:var(--orange);color:#1d1004}
+.minus{min-height:42px;font-size:16px}
+.bar{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:3px}
+.bar i{height:6px;background:var(--panel2)}.bar i.a{background:var(--orange)}
+.acts2{margin-top:12px}
+/* listas */
+.list{display:grid;gap:8px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--panel);padding:10px 12px}
+.it .t{font:400 20px/1.1 var(--display);text-transform:uppercase;overflow-wrap:anywhere}
+.it .s{font:700 14px var(--cond);text-transform:uppercase;color:var(--muted)}
+.next{border-top:5px solid var(--orange)}
+.next .vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;margin:4px 0 14px}
+.next .vs .p{font:400 clamp(22px,6vw,32px)/1.05 var(--display);text-transform:uppercase;overflow-wrap:anywhere}
+.next .vs .p.r{text-align:right}
+.next .vs .x{font:800 16px var(--cond);color:var(--muted)}
+.empty{color:var(--dim);font:600 16px var(--cond);text-transform:uppercase;padding:10px 0}
+.ck{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ckb{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 10px;background:var(--panel);border:0;cursor:pointer;text-align:left;font:700 16px/1.15 var(--cond);text-transform:uppercase;color:var(--muted)}
+.ckb i{width:22px;height:22px;flex:none;border:3px solid var(--dim)}
+.ckb.on{color:var(--ink)}.ckb.on i{border-color:#4fc074;background:#4fc074}
+.ckb span{overflow-wrap:anywhere}
+.ckhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px;font:700 16px var(--cond);text-transform:uppercase;color:var(--muted)}
+.ckhead b{font:400 26px var(--display);color:var(--ink)}
+.alert{background:rgba(224,168,60,.12);border-left:4px solid var(--mustard);padding:10px 12px;margin-bottom:10px;font:600 16px var(--cond)}
+.gate{max-width:460px;margin:12vh auto 0;background:var(--panel);padding:24px;border-top:6px solid var(--orange)}
+.gate h2{color:var(--ink);font:400 30px var(--display);text-transform:uppercase}
+.gate p{color:var(--muted)}
+details{background:var(--panel);padding:10px 12px}
+summary{cursor:pointer;font:800 16px var(--cond);text-transform:uppercase;color:var(--muted);min-height:32px;display:flex;align-items:center}
+/* modal + toast */
+.modal-bg{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.75);display:grid;place-items:end center;padding:12px}
+.modal{width:min(520px,100%);background:var(--bg2);border-top:6px solid var(--orange);padding:18px 16px calc(16px + env(safe-area-inset-bottom))}
+.modal h3{margin:0 0 6px;font:400 28px/1.1 var(--display);text-transform:uppercase}
+.modal p{margin:0 0 16px;color:var(--muted);font-size:17px}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--bg);font:700 17px var(--cond);padding:12px 18px;border-left:6px solid var(--orange);max-width:calc(100% - 24px)}
+.toast.err{border-left-color:var(--live)}
+@media (max-width:380px){.duel{gap:6px}.side{padding:8px}.ck{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="top">
+  <img src="logo-copa.webp" alt="" width="38" height="39">
+  <h1>Mesa de controle</h1>
+  <span class="sync" id="sync" title="Sincronizado"></span>
+  <span class="who" id="who"></span>
+  <a class="b sm line" href="index.html#chave">Site</a>
+</div>
+<main id="app"><div class="empty">Carregando…</div></main>
+<div class="modal-bg" id="modalBg" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><h3 id="mTitle"></h3><p id="mText"></p><div class="row" id="mActs"></div></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>var IS_CONTROL = true;</script>
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script>
+/* =========================================================================
+   MESA DE CONTROLE — para o moderador (e admins) operarem o placar ao vivo
+   ========================================================================= */
+let toastT, busy = 0, showCk = null, wakeLock = null;
+function toast(msg, err = false) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); t.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 2600);
+}
+function ask(title, text, okLabel, cls = 'pri') {
+  return new Promise((res) => {
+    const done = (v) => { $('#modalBg').hidden = true; res(v); };
+    $('#mTitle').textContent = title; $('#mText').textContent = text;
+    $('#mActs').replaceChildren(h('button', { class: 'b line', onclick: () => done(false) }, 'Cancelar'), h('button', { class: 'b ' + cls, onclick: () => done(true) }, okLabel));
+    $('#modalBg').hidden = false; $('#mActs').lastChild.focus();
+  });
+}
+$('#modalBg').addEventListener('click', (e) => { if (e.target.id === 'modalBg') $('#mActs').firstChild.click(); });
+async function act(fn, okMsg) {
+  busy++; $('#sync').className = 'sync busy';
+  try { await fn(); if (okMsg) toast(okMsg); }
+  catch (e) { console.error(e); toast(e?.message || 'Não deu certo. Tente de novo.', true); await refresh(); }
+  finally { busy--; if (!busy) { $('#sync').className = 'sync'; refresh(); } }
+}
+const P = () => byId();
+const nick = (id) => P()[id]?.nick || 'A definir';
+function seedsMap() { const map = {}; S.matches.filter((m) => m.round === 1).forEach((m) => { if (m.p1) map[m.p1] = m.slot * 2 - 1; if (m.p2) map[m.p2] = m.slot * 2; }); return map; }
+function keepAwake() { try { if (!wakeLock && navigator.wakeLock) navigator.wakeLock.request('screen').then((l) => { wakeLock = l; l.addEventListener('release', () => (wakeLock = null)); }).catch(() => {}); } catch {} }
+document.addEventListener('pointerdown', keepAwake, { once: true });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && wakeLock === null) keepAwake(); });
+const buzz = () => { try { navigator.vibrate && navigator.vibrate(12); } catch {} };
+
+/* ---------- ações ---------- */
+function localPatch(id, patch) { const m = S.matches.find((x) => x.id === id); if (m) Object.assign(m, patch); render(); }
+async function score(id, side, d) {
+  const m = S.matches.find((x) => x.id === id); if (!m || m.winner) return;
+  const t = ft(S.settings), f = side === 1 ? 's1' : 's2', o = side === 1 ? 's2' : 's1';
+  const val = Math.max(0, Math.min(t, (m[f] ?? 0) + d));
+  if (val === (m[f] ?? 0)) return;
+  buzz();
+  if (val >= t) {
+    const win = side === 1 ? m.p1 : m.p2;
+    if (!(await ask('Fechar o confronto?', `${nick(win)} chegou a ${t}. Placar final ${side === 1 ? val : m.s1 ?? 0} x ${side === 2 ? val : m.s2 ?? 0}. O vencedor avança na chave.`, 'Fechar confronto', 'ok'))) return;
+    return act(async () => { const ed = bracketEditor(); ed.patch(id, { [f]: val, [o]: m[o] ?? 0 }); ed.setWinner(id, win); await api.saveMatches(ed.list()); }, `${nick(win)} avançou!`);
+  }
+  localPatch(id, { [f]: val, [o]: m[o] ?? 0 });
+  act(async () => { const ed = bracketEditor(); ed.patch(id, { [f]: val, [o]: m[o] ?? 0, status: 'ao_vivo' }); await api.saveMatches(ed.list()); });
+}
+function startLive(id) {
+  const m = S.matches.find((x) => x.id === id); buzz(); keepAwake();
+  localPatch(id, { status: 'ao_vivo', s1: m.s1 ?? 0, s2: m.s2 ?? 0 });
+  act(async () => { const ed = bracketEditor(); ed.patch(id, { status: 'ao_vivo', s1: m.s1 ?? 0, s2: m.s2 ?? 0 }); await api.saveMatches(ed.list()); }, `${nick(m.p1)} x ${nick(m.p2)} ao vivo.`);
+}
+async function pauseLive(id) {
+  if (!(await ask('Tirar do ao vivo?', 'O placar fica salvo e o confronto volta para a fila. Use se precisar trocar de partida ou pausar.', 'Tirar do ao vivo'))) return;
+  act(async () => { const ed = bracketEditor(); ed.patch(id, { status: 'aguardando' }); await api.saveMatches(ed.list()); }, 'Confronto pausado.');
+}
+async function giveWO(id, side) {
+  const m = S.matches.find((x) => x.id === id), win = side === 1 ? m.p1 : m.p2, lose = side === 1 ? m.p2 : m.p1;
+  if (!win) return toast('Falta jogador nesse lado.', true);
+  if (!(await ask('Confirmar W.O.?', `${nick(lose)} não jogou. ${nick(win)} avança direto.`, 'Dar W.O.', 'warn'))) return;
+  act(async () => { const ed = bracketEditor(); ed.setWinner(id, win, true); ed.patch(id, { s1: null, s2: null }); await api.saveMatches(ed.list()); }, 'W.O. registrado.');
+}
+async function undo(id) {
+  const m = S.matches.find((x) => x.id === id), n = nextOf(m), nm = n && S.matches.find((x) => x.id === n.id);
+  const extra = nm && nm.winner ? ' O confronto seguinte já tinha resultado e também será apagado.' : '';
+  if (!(await ask('Desfazer resultado?', `${ROUND_NAMES[m.round]}, jogo ${m.slot}: o placar e o vencedor serão apagados.${extra}`, 'Desfazer', 'danger'))) return;
+  act(async () => { const ed = bracketEditor(); ed.setWinner(id, null); ed.patch(id, { s1: null, s2: null, status: 'aguardando', wo: false }); await api.saveMatches(ed.list()); }, 'Resultado desfeito.');
+}
+function toggleCk(p) {
+  buzz(); const v = !p.checked_in; p.checked_in = v; render();
+  act(() => api.updatePlayers([{ id: p.id, checked_in: v }]));
+}
+async function swapIn(matchId, field) {
+  const m = S.matches.find((x) => x.id === matchId), out = P()[m[field]], inn = nextReserve();
+  if (!inn) return toast('Não há reservas na fila.', true);
+  if (!(await ask('Chamar reserva?', `${out ? out.nick + ' sai (fica como ausente). ' : ''}${inn.nick}${inn.checked_in ? ' (online)' : ' (sem check-in!)'} entra no lugar.`, 'Chamar reserva', 'warn'))) return;
+  act(async () => {
+    const ops = [{ id: inn.id, status: 'aprovado', queue_pos: null, checked_in: true }];
+    if (out) ops.push({ id: out.id, status: 'ausente', checked_in: false });
+    await api.updatePlayers(ops);
+    const ed = bracketEditor(); ed.setSlot(matchId, field, inn.id); await api.saveMatches(ed.list());
+  }, `${inn.nick} entrou na chave.`);
+}
+
+/* ---------- desenho ---------- */
+function liveCard(m) {
+  const t = ft(S.settings), sd = seedsMap(), a = m.s1 ?? 0, b = m.s2 ?? 0;
+  const bar = (v) => h('div', { class: 'bar', style: `--n:${t}` }, Array.from({ length: t }, (_, i) => h('i', { class: i < v ? 'a' : '' })));
+  const side = (n, pid, v, other) => h('div', { class: 'side' + (v > other ? ' lead' : '') },
+    h('div', { class: 'seed' }, sd[pid] ? `nº ${sd[pid]} da chave` : ' '),
+    h('div', { class: 'nm' }, nick(pid)),
+    h('div', { class: 'sc', 'aria-live': 'polite' }, v), bar(v),
+    h('button', { class: 'b plus', 'aria-label': `Somar vitória para ${nick(pid)}`, onclick: () => score(m.id, n, 1) }, '+1'),
+    h('button', { class: 'b minus line', 'aria-label': `Tirar vitória de ${nick(pid)}`, disabled: !v, onclick: () => score(m.id, n, -1) }, '−1 corrigir'));
+  return h('div', { class: 'card live' },
+    h('div', { class: 'meta' }, h('span', null, h('b', null, '● ao vivo'), ` · ${ROUND_NAMES[m.round]} · jogo ${m.slot}`), h('span', null, `primeiro a ${t}`)),
+    h('div', { class: 'duel' }, side(1, m.p1, a, b), side(2, m.p2, b, a)),
+    h('div', { class: 'row acts2' },
+      h('button', { class: 'b sm', onclick: () => giveWO(m.id, 1) }, 'W.O. p/ ' + nick(m.p1)),
+      h('button', { class: 'b sm', onclick: () => giveWO(m.id, 2) }, 'W.O. p/ ' + nick(m.p2)),
+      h('button', { class: 'b sm line', onclick: () => pauseLive(m.id) }, 'Tirar do ao vivo')));
+}
+function nextCard(m, big) {
+  if (!big) return h('div', { class: 'it' }, h('div', null, h('div', { class: 't' }, `${nick(m.p1)} x ${nick(m.p2)}`), h('div', { class: 's' }, `${ROUND_NAMES[m.round]} · jogo ${m.slot}`)),
+    h('button', { class: 'b sm', onclick: () => startLive(m.id) }, 'Começar'));
+  const ckWarn = [m.p1, m.p2].filter((id) => P()[id] && !P()[id].checked_in && m.round === 1).map((id) => nick(id));
+  return h('div', { class: 'card next' },
+    h('div', { class: 'meta' }, h('span', null, `Próximo · ${ROUND_NAMES[m.round]} · jogo ${m.slot}`)),
+    h('div', { class: 'vs' }, h('div', { class: 'p' }, nick(m.p1)), h('div', { class: 'x' }, 'x'), h('div', { class: 'p r' }, nick(m.p2))),
+    ckWarn.length ? h('div', { class: 'alert' }, `Sem check-in: ${ckWarn.join(' e ')}.`) : null,
+    h('button', { class: 'b pri', style: 'width:100%', onclick: () => startLive(m.id) }, 'Começar ao vivo'),
+    m.round === 1 ? h('div', { class: 'row acts2' },
+      h('button', { class: 'b sm', onclick: () => swapIn(m.id, 'p1') }, 'Trocar ' + nick(m.p1) + ' por reserva'),
+      h('button', { class: 'b sm', onclick: () => swapIn(m.id, 'p2') }, 'Trocar ' + nick(m.p2) + ' por reserva')) : null);
+}
+function checkinSection() {
+  const sd = seedsMap();
+  const ap = approved().slice().sort((a, b) => (sd[a.id] || 99) - (sd[b.id] || 99) || a.nick.localeCompare(b.nick));
+  const res = reserves(), n = ap.filter((p) => p.checked_in).length, w = checkinWindow(S.settings);
+  const btn = (p, extra) => h('button', { class: 'ckb' + (p.checked_in ? ' on' : ''), 'aria-pressed': String(!!p.checked_in), onclick: () => toggleCk(p) }, h('i'), h('span', null, p.nick, extra ? h('small', { style: 'display:block;color:var(--dim)' }, extra) : null));
+  return h('section', null, h('h2', null, 'Check-in'),
+    h('div', { class: 'ckhead' }, h('span', null, h('b', null, `${n}/${ap.length}`), ' confirmados'), w ? h('span', null, `${S.settings.checkin || '19:00'}–${S.settings.checkinEnd || '19:45'}`) : null),
+    ap.length ? h('div', { class: 'ck' }, ap.map((p) => btn(p))) : h('div', { class: 'empty' }, 'Nenhum jogador confirmado.'),
+    res.length ? [h('h2', { style: 'margin-top:16px' }, `Reservas (${res.length})`), h('div', { class: 'ck' }, res.map((p, i) => btn(p, `${i + 1}º reserva`)))] : null);
+}
+function render() {
+  const app = $('#app');
+  $('#who').textContent = S.me.signedIn ? (S.me.isAdmin ? 'Admin' : S.me.isModerator ? 'Moderador' : S.me.label) : '';
+  if (!S.me.signedIn) {
+    app.replaceChildren(h('div', { class: 'gate' }, h('h2', null, 'Mesa de controle'), h('p', null, 'Entre com a conta que a organização liberou como moderador ou admin.'),
+      h('div', { class: 'row' }, api.loginOptions().map((o) => h('button', { class: 'b pri', onclick: () => act(o.go) }, o.label)))));
+    return;
+  }
+  if (!isStaff()) {
+    app.replaceChildren(h('div', { class: 'gate' }, h('h2', null, 'Sem acesso'), h('p', null, `Você entrou como ${S.me.label}, mas essa conta não é moderador nem admin. Peça para um admin adicionar o seu e-mail no Painel.`),
+      h('div', { class: 'row' }, h('button', { class: 'b line', onclick: () => act(() => api.signOut()) }, 'Sair'), h('a', { class: 'b', href: 'index.html' }, 'Ir para o site'))));
+    return;
+  }
+  const lives = S.matches.filter((m) => m.status === 'ao_vivo').sort(matchOrder);
+  const next = upcoming(3);
+  const doneM = S.matches.filter((m) => m.winner).sort((a, b) => matchOrder(b, a)).slice(0, 4);
+  const fin = S.matches.find((m) => m.id === 'r4m1');
+  const w = checkinWindow(S.settings), now = new Date();
+  const ckAuto = w && now >= +w.open - 1800e3 && now <= +w.start;
+  const ckOpen = showCk ?? ckAuto;
+  app.replaceChildren(h('div', null,
+    fin?.winner ? h('section', null, h('div', { class: 'card', style: 'border-top:5px solid var(--mustard);text-align:center' }, h('div', { class: 'meta', style: 'justify-content:center' }, 'Campeão'), h('div', { style: 'font:400 40px/1 var(--display);text-transform:uppercase' }, nick(fin.winner)))) : null,
+    h('section', null, h('h2', null, lives.length ? [h('span', { class: 'dot' }), 'Ao vivo'] : 'Ao vivo'),
+      lives.length ? [liveCard(lives[0]), lives.length > 1 ? h('div', { class: 'list', style: 'margin-top:8px' }, lives.slice(1).map((m) => h('div', { class: 'it' }, h('div', null, h('div', { class: 't' }, `${nick(m.p1)} ${m.s1 ?? 0} x ${m.s2 ?? 0} ${nick(m.p2)}`), h('div', { class: 's' }, `Também ao vivo · ${ROUND_NAMES[m.round]} · jogo ${m.slot}`)), h('button', { class: 'b sm line', onclick: () => pauseLive(m.id) }, 'Pausar')))) : null]
+        : h('div', { class: 'empty' }, fin?.winner ? 'Campeonato encerrado.' : 'Nenhum confronto ao vivo agora.')),
+    next.length ? h('section', null, h('h2', null, 'A seguir'), h('div', { class: 'list' }, nextCard(next[0], !lives.length), next.slice(1).map((m) => nextCard(m, false)))) : null,
+    ckOpen ? checkinSection() : h('section', null, h('button', { class: 'b line', style: 'width:100%', onclick: () => { showCk = true; render(); } }, 'Mostrar check-in e reservas')),
+    doneM.length ? h('section', null, h('details', null, h('summary', null, `Últimos resultados (${doneM.length})`),
+      h('div', { class: 'list', style: 'margin-top:8px' }, doneM.map((m) => h('div', { class: 'it' },
+        h('div', null, h('div', { class: 't' }, nick(m.winner)), h('div', { class: 's' }, `${ROUND_NAMES[m.round]} · jogo ${m.slot} · ${m.wo ? 'W.O.' : `${Math.max(m.s1 ?? 0, m.s2 ?? 0)} x ${Math.min(m.s1 ?? 0, m.s2 ?? 0)}`}`)),
+        h('button', { class: 'b sm line', onclick: () => undo(m.id) }, 'Desfazer')))))) : null,
+    h('p', { class: 'empty', style: 'font-size:13px;text-transform:none;font-family:Barlow,sans-serif' }, api.mode === 'demo' ? 'Modo demonstração: os dados ficam só neste navegador.' : 'Tudo que você muda aqui aparece no site e no overlay da live em poucos segundos.')));
+}
+
+(async function boot() {
+  try { api = await makeApi(); } catch (e) { console.error(e); $('#app').textContent = 'Não foi possível conectar. Recarregue a página.'; return; }
+  api.onChange(() => { if (!busy) refresh(); });
+  await refresh();
+})();
+</script>
+</body>
+</html>

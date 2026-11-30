@@ -119,6 +119,9 @@ function makeDemoApi() {
   addEventListener('storage', (e) => { if (e.key === KEY) { db = store.get() || db; listeners.forEach((f) => f()); } });
   const me = () => db.session;
   const requireAdmin = () => { if (!me()?.isAdmin) throw new Error('Só o admin pode fazer isso.'); };
+  const isMod = () => !!me() && (db.moderators || []).some((m) => m.user_id === me().userId);
+  const requireStaff = () => { if (!me()?.isAdmin && !isMod()) throw new Error('Só admin ou moderador pode fazer isso.'); };
+  if (!db.moderators) db.moderators = [];
   const clone = (x) => JSON.parse(JSON.stringify(x));
 
   return {
@@ -132,12 +135,13 @@ function makeDemoApi() {
         players: visible,
         matches: db.matches,
         contacts: s?.isAdmin ? db.contacts : {},
-        me: { signedIn: !!s, userId: s?.userId || null, label: s?.label || '', isAdmin: !!s?.isAdmin, player: s ? db.players.find((p) => p.user_id === s.userId) || null : null },
+        me: { signedIn: !!s, userId: s?.userId || null, label: s?.label || '', isAdmin: !!s?.isAdmin, isModerator: !!s && (db.moderators || []).some((m) => m.user_id === s.userId), player: s ? db.players.find((p) => p.user_id === s.userId) || null : null },
       });
     },
     loginOptions() {
       return [
         { label: 'Entrar como admin (Rapha)', cls: '', go: () => { db.session = { userId: 'demo-admin', label: 'Rapha (admin)', isAdmin: true }; commit(); } },
+        { label: 'Entrar como moderador', cls: 'dark', go: () => { db.session = { userId: 'demo-mod', label: 'Moderador', isAdmin: false }; if (!(db.moderators || []).some((m) => m.user_id === 'demo-mod')) (db.moderators = db.moderators || []).push({ user_id: 'demo-mod', email: 'moderador@exemplo.com' }); commit(); } },
         { label: 'Entrar como jogador A', cls: 'dark', go: () => { db.session = { userId: 'demo-user-a', label: 'Jogador A', isAdmin: false }; commit(); } },
         { label: 'Entrar como jogador B', cls: 'dark', go: () => { db.session = { userId: 'demo-user-b', label: 'Jogador B', isAdmin: false }; commit(); } },
       ];
@@ -171,7 +175,7 @@ function makeDemoApi() {
       db.players.push(p); if (discord) db.contacts[p.id] = { player_id: p.id, discord }; commit();
     },
     async updatePlayers(patches) {
-      requireAdmin();
+      requireStaff();
       for (const { id, ...patch } of patches) { const p = db.players.find((x) => x.id === id); if (p) Object.assign(p, patch); }
       commit();
     },
@@ -182,12 +186,20 @@ function makeDemoApi() {
       commit();
     },
     async saveMatches(list) {
-      requireAdmin();
+      requireStaff();
       for (const m of list) { const i = db.matches.findIndex((x) => x.id === m.id); if (i >= 0) db.matches[i] = { ...m }; }
       commit();
     },
     async saveSettings(data) { requireAdmin(); db.settings = { ...data }; commit(); },
     async resetDemo() { db = seed(); commit(); },
+    async listModerators() { requireAdmin(); return clone(db.moderators || []); },
+    async addModerator(email) {
+      requireAdmin(); const e = String(email || '').trim().toLowerCase();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) throw new Error('Informe um e-mail válido.');
+      if (!(db.moderators || []).some((m) => m.email === e)) (db.moderators = db.moderators || []).push({ user_id: 'demo-' + e, email: e });
+      commit();
+    },
+    async removeModerator(id) { requireAdmin(); db.moderators = (db.moderators || []).filter((m) => m.user_id !== id); commit(); },
   };
 }
 
@@ -214,6 +226,7 @@ async function makeNeonApi() {
     const eventTime = !!w && now > +w.open - 3600e3 && now < +w.start + 6 * 3600e3;
     if (isOverlay) return eventTime ? 2000 : 10000;          // overlay só fica aberto durante a live
     if (document.hidden) return 0;                           // aba escondida: pausa
+    if (typeof IS_CONTROL !== 'undefined' && IS_CONTROL) return eventTime ? 3000 : 15000;  // mesa de controle
     return eventTime ? 5000 : 6 * 60e3;                      // site: 5 s no dia, 6 min fora dele
   }
   (function loop() { const ms = pollMs(); setTimeout(() => { if (pollMs()) ping(); loop(); }, ms || 5000); })();
@@ -236,11 +249,11 @@ async function makeNeonApi() {
         sb.from('matches').select('*'),
       ]);
       const players = must(p) || [];
-      let isAdmin = false; const contacts = {};
+      let isAdmin = false, isModerator = false; const contacts = {};
       if (user) {
-        const r = await sb.rpc('is_admin');
+        const [r, rm] = await Promise.all([sb.rpc('is_admin'), sb.rpc('is_moderator')]);
         if (r.error) console.warn('[copa] is_admin falhou:', r.error);
-        isAdmin = r.data === true;
+        isAdmin = r.data === true; isModerator = rm.data === true;
         const c = await sb.from('player_contacts').select('*');
         (c.data || []).forEach((x) => (contacts[x.player_id] = x));
       }
@@ -256,7 +269,7 @@ async function makeNeonApi() {
         players,
         matches: ms.length ? ms : emptyMatches(),
         contacts,
-        me: { signedIn: !!user, userId: user?.id || null, label: meta.displayName || meta.full_name || meta.name || user?.email || 'Você', isAdmin, player: user ? players.find((x) => x.user_id === user.id) || null : null },
+        me: { signedIn: !!user, userId: user?.id || null, label: meta.displayName || meta.full_name || meta.name || user?.email || 'Você', isAdmin, isModerator, player: user ? players.find((x) => x.user_id === user.id) || null : null },
       };
     },
     loginOptions() {
@@ -297,10 +310,17 @@ async function makeNeonApi() {
     async deletePlayer(id) {
       const ms = must(await sb.from('matches').select('*').or(`p1.eq.${id},p2.eq.${id},winner.eq.${id}`));
       for (const m of ms) for (const f of ['p1', 'p2', 'winner']) if (m[f] === id) m[f] = null;
-      if (ms.length) must(await sb.from('matches').upsert(ms));
+      for (const m of ms) must(await sb.from('matches').update({ p1: m.p1, p2: m.p2, winner: m.winner }).eq('id', m.id));
       done(must(await sb.from('players').delete().eq('id', id)));
     },
-    async saveMatches(list) { if (list.length) must(await sb.from('matches').upsert(list)); done(); },
+    // update linha a linha (o moderador pode atualizar, mas não inserir)
+    async saveMatches(list) {
+      for (const { id, ...m } of list) must(await sb.from('matches').update({ p1: m.p1, p2: m.p2, s1: m.s1, s2: m.s2, winner: m.winner, wo: !!m.wo, status: m.status }).eq('id', id));
+      done();
+    },
+    async listModerators() { return must(await sb.rpc('list_moderators')) || []; },
+    async addModerator(email) { must(await sb.rpc('add_moderator', { p_email: String(email || '').trim() })); done(); },
+    async removeModerator(id) { must(await sb.rpc('remove_moderator', { p_user_id: id })); done(); },
     async saveSettings(data) { done(must(await sb.from('settings').upsert({ id: 1, data }))); },
   };
 }
@@ -340,6 +360,8 @@ function bracketEditor() {
 }
 
 const matchOrder = (a, b) => a.round - b.round || a.slot - b.slot;
+const isStaff = () => !!(S?.me?.isAdmin || S?.me?.isModerator);
+const nextReserve = () => reserves().find((p) => p.checked_in) || reserves()[0];
 function upcoming(n = 2) {
   return S.matches.filter((m) => !m.winner && m.status !== 'ao_vivo' && m.p1 && m.p2).sort(matchOrder).slice(0, n);
 }

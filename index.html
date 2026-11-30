@@ -322,6 +322,7 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
       <button data-go="premios">Premiação</button>
       <button data-go="inscricao">Inscrição</button>
       <button data-go="painel" id="navAdmin" hidden>Painel<span class="badge" id="pendBadge" hidden></span></button>
+      <button data-go="mesa" id="navMesa" hidden>Mesa de controle</button>
     </nav>
     <div class="who" id="who"></div>
   </div>
@@ -439,6 +440,7 @@ function render() {
 /* ---- topo ---- */
 function renderTop() {
   $('#navAdmin').hidden = !S.me.isAdmin;
+  $('#navMesa').hidden = !isStaff();
   const n = pending().length, b = $('#pendBadge'); b.hidden = !(S.me.isAdmin && n); b.textContent = n;
   document.querySelectorAll('.nav button').forEach((x) => x.setAttribute('aria-current', String(isPainel() ? x.dataset.go === 'painel' : false)));
   const who = $('#who');
@@ -449,6 +451,7 @@ function renderTop() {
 }
 function goTo(id) {
   if (id === 'painel') { location.hash = 'painel'; return; }
+  if (id === 'mesa') { location.href = 'controle.html'; return; }
   if (location.hash !== '#' + id) location.hash = id; else document.getElementById(id)?.scrollIntoView();
 }
 $('#nav').addEventListener('click', (e) => { const b = e.target.closest('button[data-go]'); if (b) goTo(b.dataset.go); });
@@ -535,7 +538,7 @@ function renderLive() {
   nb.hidden = !nextMine;
   if (nextMine) nb.replaceChildren(h('div', { class: 'wrap' }, h('b', null, upcoming(1)[0]?.id === nextMine.id ? 'Você joga em seguida!' : 'Seu confronto está chegando.'), ` ${nick2(nextMine.p1)} x ${nick2(nextMine.p2)} · fique no Fortnite e aceite o convite do Raphael.`));
   $('#liveBand').hidden = !live.length;
-  const adm = S.me.isAdmin;
+  const adm = isStaff();
   const qb = (m, f, d) => h('button', { class: 'btn xs ' + (d > 0 ? 'ok' : 'dark'), 'aria-label': `${d > 0 ? 'Somar' : 'Tirar'} vitória de ${P[m[f === 's1' ? 'p1' : 'p2']]?.nick || ''}`, onclick: () => quickScore(m.id, f, d) }, d > 0 ? '+1' : '−1');
   $('#liveList').replaceChildren(...live.map((m) => h('div', { class: 'vs' },
     h('div', { class: 'p', title: P[m.p1]?.nick || '' }, P[m.p1]?.nick || 'A definir'),
@@ -761,7 +764,6 @@ function placeIntoBracket(players) {
   players.slice(0, 16).forEach((p, i) => { r1[Math.floor(i / 2)][i % 2 ? 'p2' : 'p1'] = p.id; });
   return ed.list();
 }
-const nextReserve = () => reserves().find((p) => p.checked_in) || reserves()[0];
 const hasResults = () => S.matches.some((m) => m.winner || m.s1 != null || m.s2 != null || m.status !== 'aguardando');
 async function buildBracket(shuffle) {
   const list = approved().slice().sort((a, b) => (b.checked_in - a.checked_in) || a.created_at.localeCompare(b.created_at));
@@ -873,6 +875,7 @@ function settingsForm() {
   return f;
 }
 function renderAdmin() {
+  setTimeout(loadMods, 0);
   const ap = approved(), res = reserves(), pend = pending(), max = maxPlayers(), C = S.contacts || {};
   const ci = ap.filter((p) => p.checked_in).length;
   const order = { aprovado: 0, reserva: 1, pendente: 2, ausente: 3, recusado: 4 };
@@ -913,12 +916,28 @@ function renderAdmin() {
           h('td', { class: 'r' }, h('span', { class: 'acts', style: 'justify-content:flex-end' },
             p.status === 'reserva' ? [h('button', { class: 'btn xs dark', 'aria-label': 'Subir na fila', title: 'Subir na fila', onclick: () => moveQueue(p, -1) }, icon('up')), h('button', { class: 'btn xs dark', 'aria-label': 'Descer na fila', title: 'Descer na fila', onclick: () => moveQueue(p, 1) }, icon('down'))] : null,
             h('button', { class: 'btn xs dark', 'aria-label': 'Remover ' + p.nick, title: 'Remover', onclick: async () => { if (await confirmBox('Remover jogador', `Remover ${p.nick} do campeonato? Ele sai da chave também.`, 'Remover', true)) run(() => api.deletePlayer(p.id), 'Removido.'); } }, icon('trash')))))))))),
+    h('div', { class: 'panel mt', id: 'modPanel' }, h('h3', null, 'Moderador e Mesa de controle'),
+      h('p', { class: 'muted small', style: 'margin-top:0' }, 'O moderador usa a Mesa de controle no celular: põe o confronto ao vivo, soma os pontos, dá W.O., marca check-in e troca ausente por reserva. Ele não aprova inscrições, não apaga jogadores e não mexe nas configurações. Para adicionar, a pessoa precisa ter entrado no site uma vez com o Google.'),
+      h('div', { id: 'modList', class: 'muted small' }, 'Carregando…'),
+      h('form', { class: 'acts mt', onsubmit: (e) => { e.preventDefault(); const f = e.target; const em = f.email.value.trim(); if (!em) return; run(async () => { await api.addModerator(em); f.reset(); await loadMods(); }, 'Moderador adicionado.'); } },
+        h('input', { type: 'text', name: 'email', inputmode: 'email', autocomplete: 'off', placeholder: 'e-mail do Google do moderador', style: 'max-width:340px', 'aria-label': 'E-mail do moderador' }),
+        h('button', { class: 'btn sm ok', type: 'submit' }, 'Adicionar moderador'),
+        h('a', { class: 'btn sm', href: 'controle.html' }, 'Abrir Mesa de controle'))),
     h('div', { class: 'panel mt' }, h('h3', null, 'Overlay da live'),
       h('p', { class: 'muted small', style: 'margin-top:0' }, 'Placar, “a seguir”, check-in, rodada e alertas que se atualizam sozinhos conforme você lança os resultados aqui. Funciona no OBS (Fonte → Navegador) e no TikTok LIVE Studio (Adicionar fonte → Link). Live feita só pelo celular não aceita overlay.'),
       h('div', { class: 'acts' },
         h('a', { class: 'btn sm', href: 'overlay.html#editar-horizontal' }, 'Editar overlay horizontal'),
         h('a', { class: 'btn sm dark', href: 'overlay.html#editar-vertical' }, 'Editar overlay vertical'))),
     h('div', { class: 'panel mt', style: 'margin-bottom:40px' }, h('h3', null, 'Configurações do campeonato'), settingsForm())));
+}
+
+async function loadMods() {
+  const box = document.getElementById('modList'); if (!box) return;
+  try {
+    const list = await api.listModerators();
+    box.replaceChildren(list.length ? h('div', { class: 'acts' }, list.map((m) => h('span', { class: 'chip gray', style: 'display:inline-flex;align-items:center;gap:8px' }, m.email || m.user_id,
+      h('button', { class: 'btn xs danger', style: 'min-height:24px;padding:0 8px', 'aria-label': 'Remover moderador ' + (m.email || ''), onclick: async () => { if (await confirmBox('Remover moderador', `Tirar o acesso de ${m.email || 'moderador'} à Mesa de controle?`, 'Remover', true)) run(async () => { await api.removeModerator(m.user_id); await loadMods(); }, 'Moderador removido.'); } }, 'Remover')))) : 'Nenhum moderador ainda.');
+  } catch (e) { box.textContent = 'Não consegui carregar os moderadores: ' + (e?.message || e); }
 }
 
 /* ------------------------------ boot ------------------------------ */

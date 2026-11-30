@@ -3,6 +3,8 @@
 HTML + CSS + JS puro, sem build:
 - `index.html` — o site (chave, jogadores, premiação, inscrição, painel do admin)
 - `overlay.html` — overlay da live (OBS / TikTok LIVE Studio) e o editor de layout
+- `controle.html` — Mesa de controle (celular) para o moderador e os admins operarem o placar
+- `migracao-moderador.sql` — adiciona o papel de moderador num banco já criado
 - `config.js` — **o único arquivo que você edita** (URLs do Neon)
 - `core.js` — código compartilhado entre site e overlay
 - `schema.sql` — banco (Neon/Postgres), regras de segurança e check-in
@@ -70,3 +72,12 @@ Painel do admin → **Overlay da live** → "Editar overlay horizontal" ou "vert
   - TikTok LIVE Studio: Adicionar fonte → **Link** → cole o link.
   - Live feita só pelo app do celular não aceita overlay; precisa transmitir pelo computador.
 - O overlay não precisa de login: ele só lê os dados. Quem opera o placar é o admin, pelo site (botões +1/−1 na faixa "Rolando agora"), de preferência pelo celular de outra pessoa, já que o Rapha estará espectando.
+
+## Mesa de controle e moderador
+
+`copa-madeiras.vercel.app/controle.html` (ou o botão **Mesa de controle** no topo do site, para quem tem acesso).
+
+- **Quem acessa:** admins e o moderador. O moderador põe confronto ao vivo, soma/corrige pontos, fecha o confronto ao chegar a 7 (com confirmação), dá W.O., marca check-in e troca ausente por reserva. Não aprova inscrições, não apaga jogadores, não edita nicks nem configurações (isso é garantido no banco, não só na tela).
+- **Adicionar o moderador:** ele entra uma vez no site com o Google; depois um admin vai em Painel → **Moderador e Mesa de controle** → coloca o e-mail → Adicionar.
+- **Banco já criado antes disso?** Rode `migracao-moderador.sql` uma vez no SQL Editor. (Quem rodar o `schema.sql` do zero já recebe tudo.)
+- Fica bom deixar a Mesa aberta no celular durante a live: ela mantém a tela acesa e atualiza sozinha a cada poucos segundos.
