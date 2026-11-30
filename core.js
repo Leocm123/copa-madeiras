@@ -206,7 +206,7 @@ async function makeNeonApi() {
     auth: { url: CONFIG.neonAuthUrl, allowAnonymous: true },
     dataApi: { url: CONFIG.neonDataApiUrl },
   });
-  const listeners = new Set(); let t, lastSettings = null;
+  const listeners = new Set(); let t, lastSettings = null, lastUserId = null, recheckT;
   const ping = () => { clearTimeout(t); t = setTimeout(() => listeners.forEach((f) => f()), 150); };
   const isOverlay = typeof IS_OVERLAY !== 'undefined' && IS_OVERLAY;
   function pollMs() {
@@ -245,6 +245,10 @@ async function makeNeonApi() {
         (c.data || []).forEach((x) => (contacts[x.player_id] = x));
       }
       lastSettings = must(s)?.data || {};
+      // Logo após carregar/entrar, o token do login pode ainda não ter chegado ao Data API
+      // (o banco responde como visitante). Confere de novo em instantes, uma vez por login.
+      if (user && user.id !== lastUserId) { lastUserId = user.id; clearTimeout(recheckT); recheckT = setTimeout(ping, 1500); setTimeout(ping, 5000); }
+      if (!user) lastUserId = null;
       const meta = user?.user_metadata || {};
       const ms = must(m) || [];
       return {
