@@ -238,7 +238,9 @@ async function makeNeonApi() {
       const players = must(p) || [];
       let isAdmin = false; const contacts = {};
       if (user) {
-        isAdmin = !!(await sb.rpc('is_admin')).data;
+        const r = await sb.rpc('is_admin');
+        if (r.error) console.warn('[copa] is_admin falhou:', r.error);
+        isAdmin = r.data === true;
         const c = await sb.from('player_contacts').select('*');
         (c.data || []).forEach((x) => (contacts[x.player_id] = x));
       }
@@ -260,6 +262,15 @@ async function makeNeonApi() {
       }));
     },
     async signOut() { await sb.auth.signOut(); ping(); },
+    // Diagnóstico: no console do navegador, rode  await api.debug()
+    async debug() {
+      const ses = (await sb.auth.getSession()).data?.session || null;
+      let jwt = null; try { jwt = JSON.parse(atob(String(ses?.access_token || '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); } catch {}
+      const adm = await sb.rpc('is_admin');
+      const mine = ses ? await sb.from('admins').select('*') : null;
+      return { logado: !!ses, userId: ses?.user?.id || null, email: ses?.user?.email || null, jwtSub: jwt?.sub ?? null, jwtRole: jwt?.role ?? null, jwtExp: jwt?.exp ?? null,
+        is_admin: { data: adm.data, error: adm.error }, admins_visiveis: mine && { data: mine.data, error: mine.error } };
+    },
     async register({ nick, tiktok, discord }) {
       const user = await currentUser(); if (!user) throw new Error('Faça login para se inscrever.');
       const p = must(await sb.from('players').insert({ user_id: user.id, nick, tiktok }).select().single());
