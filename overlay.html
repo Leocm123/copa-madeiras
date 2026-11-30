@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Overlay · Copa Madeiras</title>
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE   gráfico de transmissão: lido em 1 segundo por cima do jogo
+IDEA    lower-thirds de campeonato com a marca do canal (laranja da logo, mostarda da touca, xadrez)
+PICTURE as próprias peças: placar, a seguir, check-in, rodada, faixa, alertas
+COLOUR  painéis quase-pretos sólidos (legíveis sobre qualquer cena), laranja para placar, mostarda para destaque
+TYPE    Anton para nomes e números, Barlow Condensed para rótulos
+*/
+:root{
+  --bg:#0c120e; --panel:#121a15; --panel2:#1c2821; --line:rgba(243,234,216,.14);
+  --ink:#f3ead8; --muted:#b4ae96; --dim:#7a786a;
+  --orange:#f28a1f; --mustard:#e0a83c; --red:#b7372b; --live:#ff4040; --ok:#4fc074;
+  --display:'Anton',Impact,'Arial Narrow Bold',sans-serif;
+  --cond:'Barlow Condensed','Arial Narrow',sans-serif;
+  --slant:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:transparent;color:var(--ink);font-family:'Barlow',system-ui,sans-serif}
+body.edit{background:#0a0f0c}
+#viewport{position:absolute;inset:0;overflow:hidden}
+body.edit #viewport{top:var(--barh,0px)}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0}
+body.edit #stage{outline:2px dashed rgba(243,234,216,.35);background:
+  repeating-conic-gradient(#18211b 0 25%,#121a15 0 50%) 0 0/40px 40px}
+body.edit #stage.has-bg{background-size:cover;background-position:center}
+.safe{position:absolute;pointer-events:none;border:2px dashed rgba(255,64,64,.45);background:rgba(255,64,64,.06)}
+.safe span{position:absolute;left:10px;top:6px;font:700 20px var(--cond);color:rgba(255,140,130,.9);text-transform:uppercase}
+
+/* ---------- peças ---------- */
+.wg{position:absolute;transform-origin:0 0;transition:opacity .35s ease}
+.wg.off{opacity:0;pointer-events:none}
+body.edit .wg{cursor:grab;outline:2px solid transparent;outline-offset:6px}
+body.edit .wg:hover{outline-color:rgba(224,168,60,.6)}
+body.edit .wg.sel{outline-color:var(--mustard)}
+body.edit .wg.dragging{cursor:grabbing}
+body.edit .wg.hiddenwhenlive{opacity:.55}
+.rz{display:none;position:absolute;right:-18px;bottom:-18px;width:30px;height:30px;background:var(--mustard);clip-path:polygon(100% 0,100% 100%,0 100%);cursor:nwse-resize}
+body.edit .wg.sel .rz{display:block}
+.tagname{display:none;position:absolute;left:0;top:-34px;font:800 20px var(--cond);text-transform:uppercase;color:#1d1004;background:var(--mustard);padding:2px 10px;white-space:nowrap}
+body.edit .wg.sel .tagname,body.edit .wg:hover .tagname{display:block}
+
+.kick{font-family:var(--cond);font-weight:800;text-transform:uppercase;letter-spacing:.3px}
+
+/* placar */
+.placar{width:820px;background:var(--bg);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.placar .top{display:flex;align-items:center;gap:10px;padding:7px 16px;background:var(--orange);color:#1d1004;font-size:20px}
+.placar .top .dot{width:12px;height:12px;border-radius:50%;background:#c4170f;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.25}}
+.placar .top .sp{margin-left:auto;opacity:.75}
+.placar .main{display:grid;grid-template-columns:44px minmax(0,1fr) 78px 78px minmax(0,1fr) 44px;align-items:stretch;height:84px}
+.placar .seed{display:grid;place-items:center;font:800 22px var(--cond);color:var(--dim);background:rgba(255,255,255,.04)}
+.placar .nm{display:flex;align-items:center;padding:0 14px;font:400 36px/1 var(--display);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.placar .nm span{overflow:hidden;text-overflow:ellipsis}
+.placar .nm.r{justify-content:flex-end;text-align:right}
+.placar .sc{display:grid;place-items:center;font:400 54px/1 var(--display);background:var(--panel2)}
+.placar .sc.lead{background:var(--orange);color:#1d1004}
+.placar .sc.pop{animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(1)}35%{transform:scale(1.25)}100%{transform:scale(1)}}
+.placar .bar{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:4px;padding:0 44px 8px;background:var(--bg)}
+.placar .bar i{height:6px;background:var(--panel2)}
+.placar .bar i.a{background:var(--orange)}
+.placar .bar.r i.a{background:var(--mustard)}
+.placar .bars{display:grid;grid-template-columns:1fr 1fr;gap:156px;padding:0 0 8px}
+
+/* a seguir */
+.prox{width:520px;background:var(--bg);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.prox .h{padding:7px 16px;font-size:20px;color:var(--mustard);border-bottom:2px solid var(--line)}
+.prox .row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;padding:10px 16px}
+.prox .row + .row{border-top:1px solid var(--line)}
+.prox .p{font:400 28px/1.05 var(--display);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prox .p.r{text-align:right}
+.prox .x{font:800 18px var(--cond);color:var(--muted)}
+.prox .meta{grid-column:1/-1;font:700 16px var(--cond);text-transform:uppercase;color:var(--dim);margin-top:-4px}
+
+/* check-in */
+.ck{width:860px;background:var(--bg);box-shadow:0 14px 40px rgba(0,0,0,.55)}
+.ck .h{display:flex;align-items:baseline;gap:16px;padding:14px 22px;background:var(--panel2)}
+.ck .h b{font:400 46px/1 var(--display);text-transform:uppercase}
+.ck .h .cd{margin-left:auto;text-align:right}
+.ck .h .cd small{display:block;font:700 18px var(--cond);text-transform:uppercase;color:var(--muted)}
+.ck .h .cd span{font:400 44px/1 var(--display);color:var(--orange)}
+.ck .count{padding:10px 22px 0;font:800 22px var(--cond);text-transform:uppercase;color:var(--muted)}
+.ck .count b{color:var(--ink);font-family:var(--display);font-weight:400;font-size:28px}
+.ck .grid{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;padding:8px 22px 16px}
+.ck .it{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.ck .it i{width:24px;height:24px;border:3px solid var(--dim);display:grid;place-items:center;font-style:normal}
+.ck .it.on i{border-color:var(--ok);background:var(--ok)}
+.ck .it.on i::after{content:"";width:10px;height:6px;border:3px solid #06210f;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.ck .it span{font:700 24px var(--cond);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.ck .it.on span{color:var(--ink)}
+.ck .res{padding:0 22px 16px;font:700 20px var(--cond);text-transform:uppercase;color:var(--muted)}
+.ck .res b{color:var(--mustard)}
+
+/* rodada */
+.rod{width:440px;background:var(--bg);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.rod .h{padding:7px 14px;font-size:20px;color:var(--orange);border-bottom:2px solid var(--line)}
+.rod .m{display:grid;grid-template-columns:minmax(0,1fr) 30px;align-items:center;padding:4px 14px}
+.rod .m + .m{border-top:1px solid var(--line)}
+.rod .pl{display:contents}
+.rod .pl span{font:700 21px/1.25 var(--cond);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.rod .pl b{font:400 21px var(--display);text-align:right;color:var(--dim)}
+.rod .pl.w span{color:var(--ink)}.rod .pl.w b{color:var(--orange)}
+.rod .pl.l span{color:var(--dim);text-decoration:line-through;text-decoration-color:rgba(255,255,255,.25)}
+.rod .m.live{background:rgba(255,64,64,.12);box-shadow:inset 4px 0 0 var(--live)}
+
+/* faixa */
+.info{width:1100px;display:flex;align-items:stretch;background:var(--ink);color:var(--bg);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.info .lg{display:grid;place-items:center;padding:0 10px;background:var(--bg)}
+.info .lg img{width:58px;height:auto;margin:-10px 0}
+.info .seg{display:flex;align-items:baseline;gap:10px;padding:12px 20px;border-right:2px solid rgba(12,18,14,.15);white-space:nowrap}
+.info .seg:last-child{border-right:0}
+.info .seg span{font:700 18px var(--cond);text-transform:uppercase;color:#5b5648}
+.info .seg b{font:400 28px/1 var(--display);text-transform:uppercase}
+
+/* marca */
+.marca{width:260px;text-align:center}
+.marca img{width:100%;height:auto;display:block;filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
+
+/* alertas */
+.al{width:900px;text-align:center}
+.al .card{display:inline-block;min-width:70%;background:var(--bg);padding:20px 40px 24px;clip-path:var(--slant);box-shadow:0 20px 60px rgba(0,0,0,.6);animation:alIn .5s cubic-bezier(.2,1.4,.4,1)}
+.al .card.win{border-top:8px solid var(--orange)}
+.al .card.wo{border-top:8px solid var(--mustard)}
+.al .card.res{border-top:8px solid #4b7fa3}
+.al .card.champ{background:var(--mustard);color:#1d1004;border-top:0;padding-top:10px}
+.al .k{font:800 26px var(--cond);text-transform:uppercase;color:var(--muted)}
+.al .champ .k{color:#4a2b07}
+.al .big{font:400 76px/1 var(--display);text-transform:uppercase;margin:6px 0 4px;word-break:break-word}
+.al .sub{font:700 24px var(--cond);text-transform:uppercase;color:var(--muted)}
+.al .champ .sub{color:#4a2b07}
+.al .cup{width:200px;height:auto;display:block;margin:0 auto -6px}
+@keyframes alIn{from{transform:translateY(40px) scale(.9);opacity:0}to{transform:none;opacity:1}}
+
+/* ---------- editor ---------- */
+#bar{position:fixed;left:0;right:0;top:0;z-index:20;background:#0c120e;border-bottom:1px solid rgba(243,234,216,.12);color:var(--ink);font-family:'Barlow',sans-serif;font-size:15px}
+#bar .r1{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 16px}
+#bar h1{margin:0;font:400 24px var(--display);text-transform:uppercase;margin-right:6px}
+#bar .grp{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+#bar .lbl{font:700 14px var(--cond);text-transform:uppercase;color:var(--muted);margin-right:2px}
+.b{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border:0;cursor:pointer;font:800 15px var(--cond);text-transform:uppercase;color:var(--ink);background:#1c2821;text-decoration:none}
+.b:hover{filter:brightness(1.15)}
+.b.on,.b.pri{background:var(--orange);color:#1d1004}
+.b.pri{clip-path:var(--slant);padding:0 20px}
+.b.ghost{background:transparent;box-shadow:inset 0 0 0 1px rgba(243,234,216,.25)}
+.b:focus-visible{outline:2px solid var(--mustard);outline-offset:2px}
+.chk{display:inline-flex;align-items:center;gap:6px;padding:0 8px;min-height:36px;background:#141d17;cursor:pointer;font:700 15px var(--cond);text-transform:uppercase}
+.chk input{width:18px;height:18px;accent-color:var(--orange)}
+#bar .r2{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:8px 16px;border-top:1px solid rgba(243,234,216,.08);font-size:14px;color:var(--muted)}
+#bar code{background:#141d17;padding:4px 8px;color:var(--ink);font-size:13px;word-break:break-all}
+.dirty{color:var(--mustard);font:800 14px var(--cond);text-transform:uppercase}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:40;background:var(--ink);color:var(--bg);font:700 17px var(--cond);padding:12px 20px;border-left:6px solid var(--orange)}
+.toast.err{border-left-color:var(--live)}
+.gate{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#0c120e;padding:20px}
+.gate .box{max-width:520px;background:#121a15;padding:28px;border-top:6px solid var(--orange)}
+.gate h2{margin:0 0 8px;font:400 34px var(--display);text-transform:uppercase}
+.gate p{color:var(--muted);margin:0 0 16px}
+.gate .acts{display:flex;gap:8px;flex-wrap:wrap}
+.help{max-width:420px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bar" hidden></div>
+<div id="viewport"><div id="stage"></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="gate" id="gate" hidden></div>
+
+<script>var IS_OVERLAY = true;</script>
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script>
+/* =========================================================================
+   OVERLAY DA LIVE
+   overlay.html#horizontal        → fonte de navegador 1920×1080 (OBS / TikTok LIVE Studio "Link")
+   overlay.html#vertical          → fonte de navegador 1080×1920 (live em pé)
+   overlay.html#editar-horizontal → editor (arrastar, redimensionar, ligar/desligar peças)
+   overlay.html#editar-vertical
+   ========================================================================= */
+const FORMATS = { horizontal: { W: 1920, H: 1080, label: 'Horizontal 16:9' }, vertical: { W: 1080, H: 1920, label: 'Vertical 9:16' } };
+// áreas que a interface do TikTok costuma cobrir na live em pé (aproximado)
+const SAFE_V = [{ x: 0, y: 0, w: 1080, h: 190, t: 'Topo do TikTok' }, { x: 0, y: 1340, w: 1080, h: 580, t: 'Comentários e presentes' }, { x: 940, y: 900, w: 140, h: 440, t: 'Botões' }];
+const DEFAULTS = {
+  horizontal: {
+    placar: { x: 40, y: 36, s: 1, on: true }, proximos: { x: 40, y: 230, s: 1, on: true },
+    checkin: { x: 600, y: 150, s: 1, on: true }, rodada: { x: 1460, y: 380, s: 1, on: true },
+    info: { x: 410, y: 996, s: 1, on: true }, marca: { x: 1660, y: 400, s: .9, on: false },
+    alerta: { x: 510, y: 380, s: 1, on: true },
+  },
+  vertical: {
+    placar: { x: 30, y: 210, s: 1.24, on: true }, proximos: { x: 30, y: 410, s: 1.6, on: true },
+    checkin: { x: 110, y: 790, s: 1, on: true }, rodada: { x: 600, y: 400, s: 1, on: false },
+    info: { x: 30, y: 1220, s: .93, on: false }, marca: { x: 790, y: 200, s: .95, on: false },
+    alerta: { x: 30, y: 760, s: 1.13, on: true },
+  },
+};
+const WIDGETS = {
+  placar:   { name: 'Placar do confronto', hint: 'Aparece quando um confronto está ao vivo' },
+  proximos: { name: 'A seguir', hint: 'Os próximos dois confrontos' },
+  checkin:  { name: 'Check-in', hint: 'Só durante a janela de check-in' },
+  rodada:   { name: 'Rodada atual', hint: 'Resultados da rodada em andamento' },
+  info:     { name: 'Faixa de informações', hint: 'Prêmio, formato e link do site' },
+  marca:    { name: 'Logo da copa', hint: 'Marca d’água com o brasão' },
+  alerta:   { name: 'Alertas', hint: 'Vitória, W.O., reserva e campeão' },
+};
+
+/* ---------- modo ---------- */
+function parseMode() {
+  let hsh = location.hash.slice(1);
+  if (!hsh) { try { hsh = sessionStorage.getItem('copaOverlayMode') || ''; sessionStorage.removeItem('copaOverlayMode'); } catch {} }
+  const edit = hsh.startsWith('editar');
+  const fmt = hsh.endsWith('vertical') ? 'vertical' : 'horizontal';
+  return { edit, fmt };
+}
+let MODE = parseMode();
+let draft = null, dirty = false, sel = null, bgUrl = '', fit = 1;
+let prev = null, alertQ = [], alertNow = null, alertT = null, testAlert = false;
+
+/* ---------- utilidades ---------- */
+let toastT;
+function toast(msg, err = false) {
+  if (!MODE.edit) { if (err) console.warn(msg); return; }
+  const t = $('#toast'); t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); t.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 3000);
+}
+const P = () => byId();
+const nick = (id) => P()[id]?.nick || 'A definir';
+const pad = (n) => String(n).padStart(2, '0');
+function cdText(ms) { const s = Math.max(0, Math.floor(ms / 1000)); const hh = Math.floor(s / 3600); return (hh ? hh + ':' : '') + pad(Math.floor(s % 3600 / 60)) + ':' + pad(s % 60); }
+function liveMatch() { return S.matches.filter((m) => m.status === 'ao_vivo').sort(matchOrder)[0] || null; }
+function inCheckin() { const w = checkinWindow(S.settings), n = new Date(); return !!w && n >= w.open && n <= w.close; }
+function currentRound() {
+  const lm = liveMatch(); if (lm) return lm.round;
+  return ROUNDS.find((r) => S.matches.some((m) => m.round === r && !m.winner && (m.p1 || m.p2))) || 4;
+}
+function siteUrl() { try { const u = new URL('./', location.href); return (u.host + u.pathname).replace(/\/$/, ''); } catch { return ''; } }
+function layoutFor(fmt) {
+  const saved = (S?.settings?.overlay || {})[fmt] || {};
+  const out = {};
+  for (const k of Object.keys(WIDGETS)) out[k] = { ...DEFAULTS[fmt][k], ...(saved[k] || {}) };
+  return out;
+}
+
+/* ---------- conteúdo de cada peça ---------- */
+function sampleMatch() {
+  const m = S.matches.filter((x) => x.p1 && x.p2).sort(matchOrder)[0];
+  return m ? { ...m, s1: 4, s2: 3, status: 'ao_vivo' } : { id: 'x', round: 1, slot: 1, p1: null, p2: null, s1: 4, s2: 3, status: 'ao_vivo' };
+}
+function wPlacar() {
+  const m = liveMatch() || (MODE.edit ? sampleMatch() : null); if (!m) return null;
+  const sd = seedsMap(), t = ft(S.settings), a = m.s1 ?? 0, b = m.s2 ?? 0;
+  const bar = (v, r) => h('div', { class: 'bar' + (r ? ' r' : ''), style: `--n:${t}` }, Array.from({ length: t }, (_, i) => h('i', { class: (r ? i >= t - v : i < v) ? 'a' : '' })));
+  return h('div', { class: 'placar' },
+    h('div', { class: 'top kick' }, h('span', { class: 'dot' }), `${ROUND_NAMES[m.round]} · jogo ${m.slot}`, h('span', { class: 'sp' }, `Primeiro a ${t}`)),
+    h('div', { class: 'main' },
+      h('div', { class: 'seed' }, sd[m.p1] || ''), h('div', { class: 'nm' }, h('span', null, nick(m.p1))),
+      h('div', { class: 'sc' + (a > b ? ' lead' : ''), 'data-sc': `${m.id}:1:${a}` }, a),
+      h('div', { class: 'sc' + (b > a ? ' lead' : ''), 'data-sc': `${m.id}:2:${b}` }, b),
+      h('div', { class: 'nm r' }, h('span', null, nick(m.p2))), h('div', { class: 'seed' }, sd[m.p2] || '')),
+    h('div', { class: 'bars' }, bar(a, false), bar(b, true)));
+}
+function seedsMap() { const map = {}; S.matches.filter((m) => m.round === 1).forEach((m) => { if (m.p1) map[m.p1] = m.slot * 2 - 1; if (m.p2) map[m.p2] = m.slot * 2; }); return map; }
+function wProximos() {
+  let list = upcoming(2); if (!list.length && MODE.edit) list = S.matches.filter((m) => m.p1 && m.p2).sort(matchOrder).slice(1, 3);
+  if (!list.length) return null;
+  return h('div', { class: 'prox' }, h('div', { class: 'h kick' }, 'A seguir'),
+    list.map((m) => h('div', { class: 'row' }, h('div', { class: 'p' }, nick(m.p1)), h('div', { class: 'x' }, 'x'), h('div', { class: 'p r' }, nick(m.p2)), h('div', { class: 'meta' }, `${ROUND_NAMES[m.round]} · jogo ${m.slot}`))));
+}
+function wCheckin() {
+  if (!inCheckin() && !MODE.edit) return null;
+  const w = checkinWindow(S.settings);
+  const ap = approved().slice().sort((a, b) => (seedsMap()[a.id] || 99) - (seedsMap()[b.id] || 99) || a.nick.localeCompare(b.nick));
+  const n = ap.filter((p) => p.checked_in).length, ro = reserves().filter((p) => p.checked_in);
+  return h('div', { class: 'ck' },
+    h('div', { class: 'h' }, h('b', null, 'Check-in'), h('div', { class: 'cd' }, h('small', null, 'Fecha em'), h('span', { 'data-cd': w ? +w.close : '' }, w ? cdText(w.close - new Date()) : '--:--'))),
+    h('div', { class: 'count' }, h('b', null, `${n}/${ap.length}`), ' presenças confirmadas'),
+    h('div', { class: 'grid' }, ap.map((p) => h('div', { class: 'it' + (p.checked_in ? ' on' : '') }, h('i'), h('span', null, p.nick)))),
+    h('div', { class: 'res' }, 'Reservas online: ', ro.length ? h('b', null, ro.map((p) => p.nick).join(' · ')) : 'nenhum ainda'));
+}
+function wRodada() {
+  const r = currentRound(), ms = S.matches.filter((m) => m.round === r && (m.p1 || m.p2)).sort(matchOrder);
+  if (!ms.length) return null;
+  const row = (m, f, sc) => { const id = m[f]; const cls = m.winner ? (m.winner === id ? ' w' : ' l') : ''; return h('div', { class: 'pl' + cls }, h('span', null, nick(id)), h('b', null, sc ?? '')); };
+  return h('div', { class: 'rod' }, h('div', { class: 'h kick' }, ROUND_NAMES[r]),
+    ms.map((m) => h('div', { class: 'm' + (m.status === 'ao_vivo' ? ' live' : '') }, row(m, 'p1', m.wo && m.winner === m.p1 ? 'WO' : m.s1), row(m, 'p2', m.wo && m.winner === m.p2 ? 'WO' : m.s2))));
+}
+function wInfo() {
+  const st = S.settings, prize = (st.prizes || [])[0]?.prize, url = siteUrl();
+  const seg = (k, v) => h('div', { class: 'seg' }, h('span', null, k), h('b', null, v));
+  return h('div', { class: 'info' }, h('div', { class: 'lg' }, h('img', { src: 'logo-copa.webp', alt: '' })),
+    prize ? seg('Prêmio', prize) : null, seg('Confronto', `Primeiro a ${ft(st)}`), url ? seg('Chave ao vivo', url) : null);
+}
+function wMarca() { return h('div', { class: 'marca' }, h('img', { src: 'logo-copa.webp', alt: 'Copa Madeiras 1v1' })); }
+function wAlerta() {
+  const a = alertNow || (MODE.edit && testAlert ? { type: 'win', k: 'Avançou para as quartas', big: approved()[0]?.nick || 'Jogador', sub: '7 x 4' } : null);
+  if (!a) return MODE.edit ? h('div', { class: 'al' }, h('div', { class: 'card win', style: 'animation:none;opacity:.6' }, h('div', { class: 'k' }, 'Área dos alertas'), h('div', { class: 'big', style: 'font-size:54px' }, 'Fulano avançou'), h('div', { class: 'sub' }, 'Use “Testar alerta” para ver'))) : null;
+  return h('div', { class: 'al' }, h('div', { class: 'card ' + a.type },
+    a.type === 'champ' ? h('img', { class: 'cup', src: 'trofeu.webp', alt: '' }) : null,
+    h('div', { class: 'k' }, a.k), h('div', { class: 'big' }, a.big), a.sub ? h('div', { class: 'sub' }, a.sub) : null));
+}
+const RENDER = { placar: wPlacar, proximos: wProximos, checkin: wCheckin, rodada: wRodada, info: wInfo, marca: wMarca, alerta: wAlerta };
+
+/* ---------- alertas a partir das mudanças ---------- */
+function detectAlerts() {
+  const snap = { m: Object.fromEntries(S.matches.map((m) => [m.id, m])), p: Object.fromEntries(S.players.map((p) => [p.id, p.status])) };
+  if (prev) {
+    for (const m of S.matches) {
+      const o = prev.m[m.id];
+      if (m.winner && (!o || o.winner !== m.winner)) {
+        if (m.round === 4) alertQ.push({ type: 'champ', k: 'Campeão da ' + (S.settings.name || 'Copa Madeiras'), big: nick(m.winner), sub: (S.settings.prizes || [])[0]?.prize || '', ms: 20000 });
+        else if (m.wo) alertQ.push({ type: 'wo', k: 'W.O. · ' + ROUND_NAMES[m.round], big: nick(m.winner), sub: 'avança para ' + (ROUND_NAMES[m.round + 1] || 'a final').toLowerCase() });
+        else alertQ.push({ type: 'win', k: 'Avançou para ' + (m.round === 3 ? 'a final' : (m.round === 1 ? 'as quartas' : 'a semifinal')), big: nick(m.winner), sub: `${Math.max(m.s1 ?? 0, m.s2 ?? 0)} x ${Math.min(m.s1 ?? 0, m.s2 ?? 0)}` });
+      }
+    }
+    for (const p of S.players) if (prev.p[p.id] === 'reserva' && p.status === 'aprovado') alertQ.push({ type: 'res', k: 'Reserva entrou na chave', big: p.nick, sub: 'boa sorte!' });
+  }
+  prev = snap;
+  pumpAlerts();
+}
+function pumpAlerts() {
+  if (alertNow || !alertQ.length) return;
+  alertNow = alertQ.shift(); paint();
+  clearTimeout(alertT); alertT = setTimeout(() => { alertNow = null; paint(); setTimeout(pumpAlerts, 600); }, alertNow.ms || 6500);
+}
+
+/* ---------- desenho ---------- */
+function applyFit() {
+  const f = FORMATS[MODE.fmt], st = $('#stage');
+  st.style.width = f.W + 'px'; st.style.height = f.H + 'px';
+  const bar = MODE.edit ? $('#bar').offsetHeight : 0;
+  document.body.style.setProperty('--barh', bar + 'px');
+  const aw = innerWidth - (MODE.edit ? 32 : 0), ah = innerHeight - bar - (MODE.edit ? 32 : 0);
+  fit = MODE.edit ? Math.min(aw / f.W, ah / f.H) : innerWidth / f.W;
+  const ox = MODE.edit ? (innerWidth - f.W * fit) / 2 : 0, oy = MODE.edit ? 16 : 0;
+  st.style.transform = `translate(${ox}px,${oy}px) scale(${fit})`;
+}
+const lastScores = {};
+function paint() {
+  if (!S) return;
+  const lay = MODE.edit ? draft : layoutFor(MODE.fmt);
+  const st = $('#stage'); st.replaceChildren();
+  if (MODE.edit && MODE.fmt === 'vertical') SAFE_V.forEach((z) => st.append(h('div', { class: 'safe', style: `left:${z.x}px;top:${z.y}px;width:${z.w}px;height:${z.h}px` }, h('span', null, z.t))));
+  for (const k of Object.keys(WIDGETS)) {
+    const L = lay[k]; if (!L.on) continue;
+    const inner = RENDER[k]();
+    const el = h('div', { class: 'wg' + (inner ? '' : ' off') + (k === sel ? ' sel' : ''), 'data-k': k, style: `left:${L.x}px;top:${L.y}px;transform:scale(${L.s})`, tabindex: MODE.edit ? 0 : null, 'aria-label': MODE.edit ? WIDGETS[k].name : null },
+      MODE.edit ? h('span', { class: 'tagname' }, WIDGETS[k].name) : null, inner, MODE.edit ? h('span', { class: 'rz', 'data-rz': k, title: 'Arraste para redimensionar' }) : null);
+    st.append(el);
+  }
+  // animação quando o placar muda
+  st.querySelectorAll('[data-sc]').forEach((n) => { const [id, side, v] = n.dataset.sc.split(':'); const key = id + side; if (lastScores[key] != null && lastScores[key] !== v) n.classList.add('pop'); lastScores[key] = v; });
+}
+function render() {
+  if (MODE.edit) { if (!S.me.isAdmin) { showGate(); return; } $('#gate').hidden = true; if (!draft || !dirty) draft = layoutFor(MODE.fmt); renderBar(); }
+  detectAlerts(); applyFit(); paint();
+}
+setInterval(() => {
+  document.querySelectorAll('[data-cd]').forEach((n) => { if (n.dataset.cd) n.textContent = cdText(+n.dataset.cd - new Date()); });
+  if (S && !MODE.edit) { const want = inCheckin(); const has = !!document.querySelector('.ck'); if (want !== has) paint(); }
+}, 1000);
+addEventListener('resize', () => { applyFit(); });
+addEventListener('hashchange', () => { MODE = parseMode(); draft = null; dirty = false; sel = null; setupMode(); if (S) render(); });
+
+/* ---------- editor ---------- */
+function showGate() {
+  const g = $('#gate'); g.hidden = false;
+  g.replaceChildren(h('div', { class: 'box' }, h('h2', null, 'Editor do overlay'),
+    h('p', null, api.mode === 'demo' ? 'Na demonstração, entre como admin para posicionar as peças.' : 'Só a organização edita o overlay. Entre com a conta de admin.'),
+    h('div', { class: 'acts' }, api.loginOptions().map((o) => h('button', { class: 'b pri', onclick: () => { try { sessionStorage.setItem('copaOverlayMode', location.hash.slice(1)); } catch {} run(o.go); } }, o.label)))));
+}
+function obsUrl(fmt) { return location.href.split('#')[0] + '#' + fmt; }
+function renderBar() {
+  const bar = $('#bar'); bar.hidden = false;
+  const f = FORMATS[MODE.fmt];
+  const sw = (fmt) => h('button', { class: 'b' + (MODE.fmt === fmt ? ' on' : ''), 'aria-pressed': String(MODE.fmt === fmt), onclick: () => { if (dirty && !confirmLeave()) return; location.hash = 'editar-' + fmt; } }, FORMATS[fmt].label);
+  const file = h('input', { type: 'file', accept: 'image/*', hidden: true, onchange: (e) => { const fl = e.target.files[0]; if (!fl) return; if (bgUrl) URL.revokeObjectURL(bgUrl); bgUrl = URL.createObjectURL(fl); setBg(); } });
+  bar.replaceChildren(
+    h('div', { class: 'r1' },
+      h('a', { class: 'b ghost', href: 'index.html#painel' }, '← Painel'),
+      h('h1', null, 'Overlay'),
+      h('div', { class: 'grp' }, sw('horizontal'), sw('vertical')),
+      h('div', { class: 'grp' }, h('span', { class: 'lbl' }, 'Peças'),
+        Object.entries(WIDGETS).map(([k, w]) => h('label', { class: 'chk', title: w.hint }, h('input', { type: 'checkbox', checked: draft[k].on, onchange: (e) => { draft[k].on = e.target.checked; markDirty(); paint(); } }), w.name))),
+      h('div', { class: 'grp' },
+        h('button', { class: 'b ghost', onclick: () => file.click() }, 'Fundo: print da live'), file,
+        h('button', { class: 'b ghost', onclick: () => { testAlert = !testAlert; paint(); } }, testAlert ? 'Esconder alerta' : 'Testar alerta'),
+        h('button', { class: 'b ghost', onclick: () => { draft = JSON.parse(JSON.stringify(DEFAULTS[MODE.fmt])); markDirty(); paint(); } }, 'Posições padrão'),
+        h('button', { class: 'b pri', onclick: save }, 'Salvar layout'), dirty ? h('span', { class: 'dirty' }, 'Não salvo') : null)),
+    h('div', { class: 'r2' },
+      h('span', null, `Fonte de navegador ${f.W}×${f.H}:`), h('code', null, obsUrl(MODE.fmt)),
+      h('button', { class: 'b', onclick: () => copy(obsUrl(MODE.fmt)) }, 'Copiar link'),
+      h('span', { class: 'help' }, 'Arraste as peças; puxe o canto amarelo para mudar o tamanho. Setas movem a peça selecionada, + e − mudam o tamanho.')));
+  setBg();
+}
+function setBg() { const st = $('#stage'); st.classList.toggle('has-bg', !!bgUrl); st.style.backgroundImage = bgUrl ? `url("${bgUrl}")` : ''; }
+function confirmLeave() { return true; }
+function markDirty() { if (!dirty) { dirty = true; renderBar(); } }
+async function copy(t) { try { await navigator.clipboard.writeText(t); toast('Link copiado.'); } catch { toast('Não deu para copiar: selecione o link e copie.', true); } }
+async function save() {
+  const overlay = { ...(S.settings.overlay || {}), [MODE.fmt]: draft };
+  await run(async () => { await api.saveSettings({ ...S.settings, overlay }); dirty = false; renderBar(); }, 'Layout salvo. O overlay da live já mudou.');
+}
+async function run(fn, okMsg) { try { await fn(); if (okMsg) toast(okMsg); } catch (e) { console.error(e); toast(e?.message || 'Algo deu errado.', true); } }
+
+// arrastar e redimensionar
+let drag = null;
+$('#stage').addEventListener('pointerdown', (e) => {
+  if (!MODE.edit) return;
+  const rz = e.target.closest('[data-rz]'), wg = e.target.closest('.wg'); if (!wg) { sel = null; paint(); return; }
+  const k = wg.dataset.k; sel = k;
+  document.querySelectorAll('.wg').forEach((n) => n.classList.toggle('sel', n.dataset.k === k));
+  const L = draft[k];
+  drag = { k, rz: !!rz, sx: e.clientX, sy: e.clientY, x: L.x, y: L.y, s: L.s, w: wg.offsetWidth, el: wg };
+  wg.classList.add('dragging'); wg.setPointerCapture(e.pointerId); e.preventDefault();
+});
+addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  const f = FORMATS[MODE.fmt], L = draft[drag.k], dx = (e.clientX - drag.sx) / fit, dy = (e.clientY - drag.sy) / fit;
+  if (drag.rz) L.s = Math.round(Math.max(.35, Math.min(3, drag.s * (drag.w * drag.s + dx) / (drag.w * drag.s))) * 100) / 100;
+  else {
+    const ww = drag.w * L.s, hh = drag.el.offsetHeight * L.s;
+    L.x = Math.round(Math.max(-ww * .5, Math.min(f.W - ww * .5, drag.x + dx)));
+    L.y = Math.round(Math.max(0, Math.min(f.H - Math.min(hh, 60), drag.y + dy)));
+  }
+  drag.el.style.left = L.x + 'px'; drag.el.style.top = L.y + 'px'; drag.el.style.transform = `scale(${L.s})`;
+});
+addEventListener('pointerup', () => { if (!drag) return; drag.el.classList.remove('dragging'); drag = null; markDirty(); });
+addEventListener('keydown', (e) => {
+  if (!MODE.edit || !sel || !draft || /input|textarea|select/i.test(document.activeElement?.tagName || '')) return;
+  const L = draft[sel], st = e.shiftKey ? 1 : 10; let used = true;
+  if (e.key === 'ArrowLeft') L.x -= st; else if (e.key === 'ArrowRight') L.x += st; else if (e.key === 'ArrowUp') L.y -= st; else if (e.key === 'ArrowDown') L.y += st;
+  else if (e.key === '+' || e.key === '=') L.s = Math.min(3, Math.round((L.s + .05) * 100) / 100); else if (e.key === '-') L.s = Math.max(.35, Math.round((L.s - .05) * 100) / 100);
+  else used = false;
+  if (used) { e.preventDefault(); markDirty(); paint(); }
+});
+
+function setupMode() {
+  document.body.classList.toggle('edit', MODE.edit);
+  $('#bar').hidden = !MODE.edit; $('#gate').hidden = true;
+  document.title = MODE.edit ? 'Editor do overlay · Copa Madeiras' : 'Overlay · Copa Madeiras';
+}
+
+/* ---------- início ---------- */
+(async function boot() {
+  setupMode();
+  const live = LIVE_MODE;
+  try { api = await makeApi(); } catch (e) { console.error(e); return; }
+  api.onChange(refresh);
+  await refresh();
+})();
+</script>
+</body>
+</html>

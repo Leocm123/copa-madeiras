@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Copa Madeiras 1v1</title>
+<meta name="description" content="Campeonato de Fortnite 1v1 do Raphael Madeiras: chave ao vivo, inscrições e premiação.">
+<meta name="theme-color" content="#0c120e">
+<link rel="artifact-thumbnail" href="compartilhar.jpg">
+<meta property="og:title" content="Copa Madeiras 1v1">
+<meta property="og:description" content="16 jogadores no mata-mata de Fortnite do Raphael Madeiras. 19/12, batalhas às 20h.">
+<meta property="og:image" content="compartilhar.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE   transmissão de campeonato de streamer: direto, barulhento no título, limpo nos dados
+IDEA    gráfico de broadcast de esports (lower-third, placar, chave) com a marca de lenhador do canal
+PICTURE a logo do Rapha grande num painel inclinado de xadrez vermelho + card de status ao vivo
+COLOUR  quase-preto de mata, laranja da borda da logo como acento, mostarda da touca, vermelho xadrez só em faixas
+TYPE    Anton (títulos e números, substituto livre da Burbank do Fortnite) + Barlow Condensed (UI) + Barlow (texto)
+*/
+:root{
+  color-scheme:dark;
+  --bg:#0c120e; --bg2:#111a14; --panel:#151f19; --panel2:#1c2821; --line:rgba(243,234,216,.10); --line2:rgba(243,234,216,.18);
+  --ink:#f3ead8; --muted:#aaa58f; --dim:#6f6f5f;
+  --orange:#f28a1f; --orange2:#c86a0c; --mustard:#e0a83c; --red:#b7372b; --pine:#2e5b3f; --live:#ff4040; --win:#f28a1f;
+  --display:'Anton',Impact,'Arial Narrow Bold',sans-serif;
+  --cond:'Barlow Condensed','Arial Narrow',sans-serif;
+  --body:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --slant:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);overflow-x:clip}
+a{color:var(--mustard)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--mustard);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.plaid{background:
+  repeating-linear-gradient(0deg,rgba(0,0,0,.42) 0 9px,transparent 9px 30px),
+  repeating-linear-gradient(90deg,rgba(0,0,0,.42) 0 9px,transparent 9px 30px),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.07) 0 2px,transparent 2px 15px),
+  repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 2px,transparent 2px 15px),
+  var(--red)}
+.ico{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:30;background:rgba(12,18,14,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:18px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);flex:none}
+.brand img{width:44px;height:auto;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.brand b{font-family:var(--display);font-weight:400;font-size:20px;letter-spacing:.3px;text-transform:uppercase;line-height:1}
+.nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1}
+.nav::-webkit-scrollbar{display:none}
+.nav button{flex:none;background:none;border:0;padding:8px 10px;cursor:pointer;color:var(--muted);font-family:var(--cond);font-weight:700;font-size:16px;text-transform:uppercase;white-space:nowrap}
+.nav button:hover,.nav button[aria-current="true"]{color:var(--ink)}
+.nav .badge{display:inline-block;min-width:18px;margin-left:4px;padding:0 5px;border-radius:9px;background:var(--live);color:#fff;font-size:12px;line-height:18px;text-align:center}
+.who{display:flex;align-items:center;gap:8px;flex:none;font-family:var(--cond);font-weight:600;color:var(--muted);white-space:nowrap}
+.demo-tag{font-family:var(--cond);font-weight:800;font-size:12px;text-transform:uppercase;color:var(--bg);background:var(--mustard);padding:2px 7px;clip-path:var(--slant)}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:0;padding:0 22px;cursor:pointer;text-decoration:none;
+  font-family:var(--cond);font-weight:800;font-size:18px;text-transform:uppercase;letter-spacing:.2px;color:#1d1004;background:var(--orange);clip-path:var(--slant);transition:filter .12s,transform .12s}
+.btn:hover{filter:brightness(1.08)}
+.btn:active{transform:translateY(1px)}
+.btn.alt{background:var(--ink);color:var(--bg)}
+.btn.line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line2);clip-path:none}
+.btn.dark{background:var(--panel2);color:var(--ink)}
+.btn.ok{background:#3f9a5b;color:#06210f}
+.btn.danger{background:var(--red);color:#fff}
+.btn.discord{background:#5865f2;color:#fff}
+.btn.google{background:#fff;color:#202124}
+.btn.sm{min-height:34px;padding:0 14px;font-size:15px}
+.btn.xs{min-height:30px;padding:0 10px;font-size:14px;clip-path:none}
+.btn[disabled]{opacity:.4;cursor:not-allowed;filter:none}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(60% 70% at 50% 30%,rgba(46,91,63,.6),transparent 75%);pointer-events:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.banner-wrap{position:relative;padding-top:clamp(12px,2vw,28px)}
+.banner{display:block;width:100%;height:auto;max-width:1240px;margin:0 auto;filter:drop-shadow(0 24px 40px rgba(0,0,0,.45))}
+.hero-row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(18px,4vw,48px);align-items:end;padding-top:clamp(14px,2vw,22px);padding-bottom:clamp(26px,4vw,44px)}
+.kicker{font-family:var(--cond);font-weight:700;font-size:18px;color:var(--mustard);margin-bottom:6px}
+.lede{max-width:56ch;margin:0;font-size:18px;color:var(--muted)}
+.lede b{color:var(--ink);font-weight:600}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.status{min-width:300px;max-width:100%;background:var(--bg2);border-left:6px solid var(--orange);padding:14px 22px 14px 18px;box-shadow:0 18px 40px rgba(0,0,0,.4)}
+.status .k{font-family:var(--cond);font-weight:700;font-size:15px;color:var(--muted);text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.status .v{font-family:var(--display);font-size:clamp(28px,3.4vw,42px);line-height:1.05;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status.live{border-left-color:var(--live)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--live);box-shadow:0 0 0 0 rgba(255,64,64,.7);animation:pulse 1.6s infinite;flex:none}
+@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(255,64,64,0)}100%{box-shadow:0 0 0 0 rgba(255,64,64,0)}}
+
+/* ---------- ticker ---------- */
+.ticker{position:relative;background:var(--ink);color:var(--bg)}
+.ticker .wrap{display:flex;flex-wrap:wrap;align-items:stretch}
+.ticker .it{display:flex;align-items:baseline;gap:8px;padding:12px 22px 12px 0;margin-right:22px;border-right:2px solid rgba(12,18,14,.15);font-family:var(--cond);white-space:nowrap}
+.ticker .it:last-child{border-right:0}
+.ticker .it span{font-weight:600;font-size:15px;text-transform:uppercase;color:#5b5648}
+.ticker .it b{font-family:var(--display);font-weight:400;font-size:22px;line-height:1}
+
+/* ---------- sections ---------- */
+.band{padding:clamp(36px,5vw,72px) 0;border-bottom:1px solid var(--line)}
+.band.tint{background:var(--bg2)}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+h2{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(34px,4.4vw,52px);line-height:1.02;text-transform:uppercase}
+h3{margin:0 0 12px;font-family:var(--cond);font-weight:800;font-size:22px;text-transform:uppercase}
+.sub{color:var(--muted);font-size:16px;margin-top:4px}
+.muted{color:var(--muted)} .small{font-size:14px}
+.empty{color:var(--dim);padding:10px 0}
+
+/* ---------- live strip ---------- */
+.next-band{background:var(--mustard);color:#1d1004;font-family:var(--cond);font-weight:700;font-size:18px}
+.next-band .wrap{padding-top:12px;padding-bottom:12px}
+.next-band b{font-family:var(--display);font-weight:400;font-size:22px;text-transform:uppercase;margin-right:6px}
+.live-band{background:linear-gradient(90deg,rgba(255,64,64,.14),transparent 60%);border-bottom:1px solid var(--line)}
+.live-band .wrap{padding-top:18px;padding-bottom:18px}
+.live-lbl{display:flex;align-items:center;gap:10px;font-family:var(--cond);font-weight:800;text-transform:uppercase;color:#ff8a80;margin-bottom:10px}
+.vs-list{display:grid;gap:10px}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px;background:var(--panel);padding:12px 18px;border-left:4px solid var(--live)}
+.vs .p{font-family:var(--display);font-size:clamp(20px,3vw,32px);text-transform:uppercase;line-height:1.05;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vs .p.r{text-align:right}
+.vs .sc{font-family:var(--display);font-size:clamp(24px,3.4vw,38px);display:flex;gap:10px;align-items:center;white-space:nowrap}
+.vs .sc .btn{font-size:14px}
+.vs .sc i{font-style:normal;font-family:var(--cond);font-weight:700;font-size:15px;color:var(--muted)}
+.vs .meta{grid-column:1/-1;font-family:var(--cond);font-weight:600;color:var(--muted);font-size:14px;text-transform:uppercase;text-align:center;margin-top:-6px}
+
+/* ---------- bracket (desktop) ---------- */
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-family:var(--cond);font-weight:600;font-size:15px;color:var(--muted);text-transform:uppercase}
+.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:12px;height:12px;display:inline-block}
+.bracket-scroll{overflow-x:auto;padding:4px 2px 18px}
+.board{position:relative;display:flex;gap:38px;min-width:max-content}
+.round{display:flex;flex-direction:column;width:212px}
+.rhead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding-bottom:8px;margin-bottom:6px;border-bottom:2px solid var(--line2)}
+.rhead b{font-family:var(--cond);font-weight:800;font-size:18px;text-transform:uppercase}
+.rhead span{font-family:var(--cond);font-weight:600;font-size:14px;color:var(--dim);text-transform:uppercase}
+.rbody{display:flex;flex-direction:column;height:calc(8 * 86px)}
+.rbody > .cell{flex:1;display:flex;align-items:center}
+.m{position:relative;z-index:2;width:100%;background:var(--panel);box-shadow:0 0 0 1px var(--line)}
+.m.click{cursor:pointer}
+.m.click:hover{box-shadow:0 0 0 2px var(--mustard)}
+.m.is-live{box-shadow:0 0 0 2px var(--live)}
+.m .row{display:grid;grid-template-columns:26px minmax(0,1fr) 34px;align-items:center;height:32px}
+.m .row + .row{border-top:1px solid rgba(0,0,0,.45)}
+.m .seed{height:100%;display:grid;place-items:center;font-family:var(--cond);font-weight:700;font-size:13px;color:var(--dim);background:rgba(0,0,0,.25)}
+.m .nm{padding:0 9px;font-family:var(--cond);font-weight:700;font-size:17px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m .nm.tbd{color:var(--dim);font-weight:600;text-transform:none;font-size:15px}
+.m .nm.open{color:var(--mustard);text-transform:none;font-size:15px}
+.m .sc{height:100%;display:grid;place-items:center;font-family:var(--display);font-size:17px;background:rgba(0,0,0,.3);color:var(--muted)}
+.m .row.win .nm{color:var(--ink)}
+.m .row.win .sc{background:var(--win);color:#1d1004}
+.m .row.lose .nm,.m .row.lose .sc{color:var(--dim)}
+.m .flag{position:absolute;right:0;top:-17px;font-family:var(--cond);font-weight:800;font-size:12px;text-transform:uppercase;padding:0 6px;line-height:16px}
+.m .flag.live{background:var(--live);color:#fff}
+.m .flag.wo{background:var(--mustard);color:#1d1004}
+.lines{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:visible}
+.champ{display:flex;flex-direction:column;width:178px}
+.champ-card{position:relative;z-index:2;width:100%;padding:14px 12px 16px;text-align:center;background:var(--mustard);color:#1d1004;clip-path:polygon(0 0,100% 0,100% 88%,50% 100%,0 88%)}
+.champ-card .cup{width:88px;height:auto;display:block;margin:-4px auto 2px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.35))}
+.champ-card .lbl{font-family:var(--cond);font-weight:800;font-size:14px;text-transform:uppercase;opacity:.75}
+.champ-card .nm{font-family:var(--display);font-size:24px;line-height:1.05;text-transform:uppercase;word-break:break-word;padding-bottom:12px}
+.champ-card .nm.tbd{opacity:.5}
+
+/* ---------- bracket (mobile) ---------- */
+.rtabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;scrollbar-width:none}
+.rtabs button{flex:none;min-height:40px;padding:0 14px;border:0;background:var(--panel2);color:var(--muted);font-family:var(--cond);font-weight:800;font-size:16px;text-transform:uppercase;cursor:pointer;clip-path:var(--slant)}
+.rtabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.mlist{display:grid;gap:12px}
+.mlist .m .row{height:40px;grid-template-columns:30px minmax(0,1fr) 42px}
+.mlist .m .nm{font-size:19px}
+.mnext{font-family:var(--cond);font-weight:600;font-size:13px;color:var(--dim);text-transform:uppercase;margin-top:4px}
+
+/* ---------- roster ---------- */
+.roster-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.roster{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+.pl{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:10px 0;border-bottom:1px solid var(--line)}
+.pl .n{font-family:var(--cond);font-weight:800;font-size:19px;text-transform:uppercase;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .h{font-size:14px;color:var(--muted)}
+.pl .h a{color:var(--muted);text-decoration:none}.pl .h a:hover{color:var(--mustard)}
+.num{font-family:var(--display);font-size:20px;color:var(--dim);text-align:right}
+.st{font-family:var(--cond);font-weight:700;font-size:13px;text-transform:uppercase;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;color:var(--dim)}
+.st.on{color:#7fd69a}.st.on::before{content:"";width:7px;height:7px;border-radius:50%;background:#4fc074}
+.bench{background:var(--panel);padding:18px 20px}
+.bench ol{list-style:none;margin:0;padding:0}
+.bench li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line)}
+.bench li:last-child{border-bottom:0}
+.bench li .o{font-family:var(--cond);font-weight:800;font-size:14px;color:var(--mustard);text-transform:uppercase;white-space:nowrap}
+.bench li .n{font-family:var(--cond);font-weight:800;font-size:18px;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- prizes + rules ---------- */
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px;margin-top:8px}
+.step{text-align:center}
+.solo{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:center;margin-top:18px;background:var(--panel);padding:clamp(16px,3vw,28px)}
+.solo img{width:clamp(130px,16vw,200px);height:auto;filter:drop-shadow(0 12px 20px rgba(0,0,0,.5))}
+.solo .lbl{font-family:var(--cond);font-weight:800;font-size:16px;text-transform:uppercase;color:var(--mustard)}
+.solo .big{font-family:var(--display);font-size:clamp(30px,4vw,46px);line-height:1.02;text-transform:uppercase;text-wrap:balance}
+@media (max-width:600px){.solo{grid-template-columns:1fr;text-align:center}.solo img{margin:0 auto}}
+.podium-cup{display:block;width:min(170px,100%);height:auto;margin:0 auto 6px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}
+.step .prize{font-family:var(--cond);font-weight:700;font-size:17px;line-height:1.2;padding:0 4px 10px;min-height:2.4em;display:flex;align-items:flex-end;justify-content:center}
+.step .block{display:grid;place-items:center;font-family:var(--display);color:#1d1004;font-size:44px;line-height:1}
+.step.s1 .block{height:150px;background:var(--mustard)}
+.step.s2 .block{height:110px;background:#c9c2ad}
+.step.s3 .block{height:80px;background:#b9814a}
+.step .place{font-family:var(--cond);font-weight:700;font-size:14px;text-transform:uppercase;color:var(--muted);padding-top:8px}
+.extra-prizes{margin-top:16px;padding:0;list-style:none}
+.extra-prizes li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-family:var(--cond);font-weight:700;font-size:17px}
+.rules{margin:0;padding:0;list-style:none;counter-reset:r}
+.rules li{counter-increment:r;display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rules li::before{content:counter(r);font-family:var(--display);font-size:22px;line-height:1.1;color:var(--orange)}
+.times{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.time{background:var(--panel2);padding:6px 12px;font-family:var(--cond);font-weight:700;font-size:15px;text-transform:uppercase}
+.time b{font-family:var(--display);font-weight:400;font-size:18px;margin-left:4px}
+
+/* ---------- signup ---------- */
+.signup{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.panel{background:var(--panel);padding:clamp(18px,3vw,28px)}
+label.f{display:block;margin:0 0 14px}
+label.f > span{display:block;font-family:var(--cond);font-weight:700;font-size:16px;text-transform:uppercase;margin-bottom:5px}
+label.f > small{display:block;color:var(--dim);font-size:13px;margin-top:4px}
+input[type=text],input[type=date],input[type=time],input[type=number],input[type=url],select,textarea{width:100%;min-height:44px;padding:9px 12px;border:1px solid var(--line2);border-radius:0;background:var(--bg);font-size:16px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--mustard)}
+textarea{min-height:120px;resize:vertical}
+.check{display:flex;gap:10px;align-items:flex-start;margin:6px 0 18px}
+.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--orange);flex:none}
+.row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0 12px}
+.mine{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center}
+.mine .n{font-family:var(--display);font-size:clamp(30px,4vw,44px);line-height:1;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis}
+.mine .s{grid-column:1/-1;color:var(--muted)}
+.mine .ci{margin-top:10px;padding-top:14px;border-top:1px solid var(--line)}
+.chip{display:inline-block;font-family:var(--cond);font-weight:800;font-size:14px;text-transform:uppercase;padding:3px 10px;clip-path:var(--slant);white-space:nowrap}
+.chip.ok{background:#3f9a5b;color:#06210f}.chip.wait{background:var(--mustard);color:#1d1004}.chip.no{background:var(--red);color:#fff}.chip.gray{background:var(--panel2);color:var(--muted)}.chip.res{background:#4b7fa3;color:#fff}
+.howto{margin:0;padding:0;list-style:none}
+.howto li{padding:10px 0;border-bottom:1px solid var(--line);color:var(--muted)}
+.howto li b{color:var(--ink);font-weight:600}
+
+/* ---------- admin ---------- */
+.admin-head{padding:clamp(24px,4vw,44px) 0 10px}
+.statline{display:flex;flex-wrap:wrap;background:var(--panel);margin:18px 0 26px}
+.statline div{padding:14px 22px;border-right:1px solid var(--line)}
+.statline b{display:block;font-family:var(--display);font-weight:400;font-size:32px;line-height:1.05}
+.statline span{font-family:var(--cond);font-weight:700;font-size:14px;color:var(--muted);text-transform:uppercase}
+.agrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-bottom:20px}
+.req{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.req .n{font-family:var(--cond);font-weight:800;font-size:19px;text-transform:uppercase}
+.req .acts{display:flex;gap:6px;flex-wrap:wrap}
+.tbl-wrap{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th{text-align:left;font-family:var(--cond);font-weight:700;font-size:14px;text-transform:uppercase;color:var(--muted);padding:8px 8px;border-bottom:2px solid var(--line2);white-space:nowrap}
+.tbl td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl td.n{font-family:var(--cond);font-weight:800;font-size:17px;text-transform:uppercase;white-space:nowrap}
+.tbl td.r{text-align:right;white-space:nowrap}
+.tbl select{min-height:36px;padding:4px 8px;width:auto}
+.toggle{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-family:var(--cond);font-weight:700;text-transform:uppercase;font-size:14px}
+.toggle input{width:20px;height:20px;accent-color:#4fc074}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mt{margin-top:20px}
+
+/* ---------- modal + toast ---------- */
+.modal-bg{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:16px}
+.modal{width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;background:var(--bg2);border-top:6px solid var(--orange);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.modal header{display:flex;align-items:center;gap:10px;padding:16px 20px 0}
+.modal header h3{flex:1;margin:0;font-family:var(--display);font-weight:400;font-size:28px}
+.modal .body{padding:14px 20px 22px}
+.x{background:none;border:0;font-size:28px;line-height:1;cursor:pointer;color:var(--muted);width:44px;height:44px}
+.mm{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:10px 12px;align-items:end}
+.divider{height:1px;background:var(--line);margin:18px 0}
+.hint{font-family:var(--cond);font-weight:600;font-size:15px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--bg);font-family:var(--cond);font-weight:700;font-size:17px;padding:12px 20px;box-shadow:0 12px 30px rgba(0,0,0,.5);max-width:calc(100% - 32px);border-left:6px solid var(--orange)}
+.toast.err{border-left-color:var(--live)}
+.loading{padding:80px 0;text-align:center;color:var(--muted);font-family:var(--cond);font-weight:700;text-transform:uppercase}
+footer{padding:28px 0 44px;color:var(--dim);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.foot-brand{display:inline-flex;align-items:center;gap:12px}
+.foot-brand img{width:56px;height:auto}
+
+@media (max-width:900px){
+  .hero-row{grid-template-columns:1fr}
+  .status{min-width:0}
+  .roster-grid,.two,.signup,.agrid{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  html{scroll-padding-top:110px}
+  .top .wrap{gap:10px;flex-wrap:wrap;height:auto;padding-top:8px}
+  .top .nav{order:3;flex-basis:100%;margin:0 -8px}
+  .who{margin-left:auto}
+  .kicker{font-size:16px}
+  .brand b{display:none}
+  .who .name{display:none}
+  .roster{grid-template-columns:1fr}
+  .ticker .it{padding:9px 14px 9px 0;margin-right:14px}
+  .ticker .it b{font-size:19px}
+  .vs{grid-template-columns:1fr;text-align:center;gap:4px}
+  .vs .p.r{text-align:center}
+  .vs .sc{justify-content:center}
+  .step .block{font-size:34px}
+  .step.s1 .block{height:120px}.step.s2 .block{height:88px}.step.s3 .block{height:64px}
+  .statline div{flex:1 1 45%}
+}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="wrap">
+    <a class="brand" href="#" id="brandLink"><img src="logo-copa.webp" alt="" width="44" height="45"><b>Copa Madeiras</b></a>
+    <nav class="nav" id="nav" aria-label="Seções">
+      <button data-go="chave">Chave</button>
+      <button data-go="jogadores">Jogadores</button>
+      <button data-go="premios">Premiação</button>
+      <button data-go="inscricao">Inscrição</button>
+      <button data-go="painel" id="navAdmin" hidden>Painel<span class="badge" id="pendBadge" hidden></span></button>
+    </nav>
+    <div class="who" id="who"></div>
+  </div>
+</div>
+
+<div id="loading" class="loading">Carregando o campeonato…</div>
+
+<div id="public" hidden>
+  <header class="hero">
+    <div class="wrap banner-wrap"><img class="banner" src="banner.webp" alt="Copa Madeiras 1v1: o Raphael Madeiras segurando o troféu na floresta" width="1600" height="550" fetchpriority="high"></div>
+    <div class="wrap hero-row">
+      <div>
+        <h1 class="sr" id="title">Copa Madeiras 1v1</h1>
+        <div class="kicker" id="kicker">Torneio de Fortnite · por Raphael Madeiras</div>
+        <p class="lede" id="lede"></p>
+        <div class="hero-actions" id="heroActions"></div>
+      </div>
+      <div class="status" id="status"><div class="k">—</div><div class="v">—</div></div>
+    </div>
+    <div class="ticker"><div class="wrap" id="ticker"></div></div>
+  </header>
+  <div class="next-band" id="nextBand" hidden></div>
+  <div class="live-band" id="liveBand" hidden><div class="wrap"><div class="live-lbl"><span class="dot"></span>Rolando agora</div><div class="vs-list" id="liveList"></div></div></div>
+  <section class="band" id="chave"></section>
+  <section class="band tint" id="jogadores"></section>
+  <section class="band" id="premios"></section>
+  <section class="band tint" id="inscricao"></section>
+</div>
+
+<div id="painel" hidden></div>
+
+<footer><div class="wrap"><span class="foot-brand"><img src="logo-copa.webp" alt="" width="56" height="57">Copa Madeiras · comunidade do Raphael Madeiras no TikTok</span><span id="footNote"></span></div></footer>
+
+<div class="modal-bg" id="modalBg" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <header><h3 id="modalTitle">—</h3><button class="x" id="modalClose" aria-label="Fechar">×</button></header>
+    <div class="body" id="modalBody"></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="config.js"></script>
+<script src="core.js"></script>
+<script>
+let toastT;
+function toast(msg, err = false) {
+  const t = $('#toast'); t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); t.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => (t.hidden = true), 3200);
+}
+function openModal(title, body) {
+  $('#modalTitle').textContent = title;
+  $('#modalBody').replaceChildren(body);
+  $('#modalBg').hidden = false;
+  const first = $('#modalBody').querySelector('input,select,button'); first && first.focus();
+}
+function closeModal() { $('#modalBg').hidden = true; }
+$('#modalClose').addEventListener('click', closeModal);
+$('#modalBg').addEventListener('click', (e) => { if (e.target.id === 'modalBg') closeModal(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+function confirmBox(title, text, okLabel = 'Confirmar', danger = false) {
+  return new Promise((res) => {
+    const done = (v) => { closeModal(); res(v); };
+    openModal(title, h('div', null,
+      h('p', { style: 'margin-top:0' }, text),
+      h('div', { class: 'acts', style: 'justify-content:flex-end' },
+        h('button', { class: 'btn line sm', onclick: () => done(false) }, 'Cancelar'),
+        h('button', { class: 'btn sm ' + (danger ? 'danger' : 'ok'), onclick: () => done(true) }, okLabel))));
+  });
+}
+async function run(fn, okMsg) {
+  try { await fn(); if (okMsg) toast(okMsg); }
+  catch (e) { console.error(e); toast(e?.message || 'Algo deu errado.', true); }
+}
+/* =========================================================================
+   INTERFACE
+   ========================================================================= */
+const ICONS = {
+  cal: '<rect x="3" y="5" width="18" height="16" rx="1"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  play: '<path d="M7 5l12 7-12 7z"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+  out: '<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
+  down: '<path d="M12 5v14M6 13l6 6 6-6"/>',
+  trash: '<path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13"/>',
+};
+function icon(name) {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'ico'); s.setAttribute('aria-hidden', 'true');
+  s.innerHTML = ICONS[name] || ''; return s;
+}
+const isPainel = () => location.hash === '#painel' && S?.me?.isAdmin;
+const SECTIONS = ['chave', 'jogadores', 'premios', 'inscricao'];
+const mq = matchMedia('(max-width: 720px)');
+let mRound = null;
+
+function seeds() {
+  const map = {};
+  S.matches.filter((m) => m.round === 1).forEach((m) => { if (m.p1) map[m.p1] = m.slot * 2 - 1; if (m.p2) map[m.p2] = m.slot * 2; });
+  return map;
+}
+const maxPlayers = () => Number(S.settings.maxPlayers) || 16;
+const openSpots = () => Math.max(0, maxPlayers() - approved().length);
+
+function render() {
+  $('#loading').hidden = true;
+  const painel = isPainel();
+  if (location.hash === '#painel' && !S.me.isAdmin) history.replaceState(null, '', '#chave');
+  $('#public').hidden = painel; $('#painel').hidden = !painel;
+  renderTop();
+  if (painel) { renderAdmin(); return; }
+  renderHero(); renderLive(); renderBracket(); renderPlayers(); renderPrizes(); renderSignup();
+}
+
+/* ---- topo ---- */
+function renderTop() {
+  $('#navAdmin').hidden = !S.me.isAdmin;
+  const n = pending().length, b = $('#pendBadge'); b.hidden = !(S.me.isAdmin && n); b.textContent = n;
+  document.querySelectorAll('.nav button').forEach((x) => x.setAttribute('aria-current', String(isPainel() ? x.dataset.go === 'painel' : false)));
+  const who = $('#who');
+  const demo = api.mode === 'demo' ? h('span', { class: 'demo-tag', title: 'Modo demonstração: os dados ficam só neste navegador' }, 'Demo') : null;
+  if (S.me.signedIn) who.replaceChildren(demo || '', h('span', { class: 'name' }, S.me.label), h('button', { class: 'btn xs dark', onclick: () => run(() => api.signOut()), 'aria-label': 'Sair' }, icon('out'), 'Sair'));
+  else who.replaceChildren(demo || '', h('button', { class: 'btn sm', onclick: () => openModal('Entrar', loginPanel()) }, icon('user'), 'Entrar'));
+  $('#footNote').textContent = api.mode === 'demo' ? 'Modo demonstração: os dados ficam só neste navegador.' : '';
+}
+function goTo(id) {
+  if (id === 'painel') { location.hash = 'painel'; return; }
+  if (location.hash !== '#' + id) location.hash = id; else document.getElementById(id)?.scrollIntoView();
+}
+$('#nav').addEventListener('click', (e) => { const b = e.target.closest('button[data-go]'); if (b) goTo(b.dataset.go); });
+$('#brandLink').addEventListener('click', (e) => { e.preventDefault(); if (isPainel()) location.hash = 'chave'; window.scrollTo({ top: 0 }); });
+addEventListener('hashchange', () => {
+  if (!S) return; render();
+  const id = location.hash.slice(1);
+  if (SECTIONS.includes(id)) requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
+  else window.scrollTo({ top: 0 });
+});
+function loginPanel() {
+  return h('div', null,
+    h('p', { class: 'muted', style: 'margin-top:0' }, api.mode === 'demo'
+      ? 'Na demonstração dá para testar dos dois lados: como o Rapha (admin) ou como um jogador se inscrevendo.'
+      : 'Pra assistir não precisa de conta. O login serve pra se inscrever (uma inscrição por pessoa) e pra organização gerenciar o campeonato.'),
+    h('div', { class: 'acts' }, loginButtons()));
+}
+function loginButtons() {
+  return api.loginOptions().map((o) => h('button', { class: `btn ${o.cls}`, onclick: () => { closeModal(); run(o.go); } }, o.label));
+}
+
+/* ---- hero ---- */
+function pad(n) { return String(n).padStart(2, '0'); }
+function fmtDate(d, long = true) {
+  if (!d) return 'A confirmar';
+  const x = new Date(d + 'T12:00:00'); if (isNaN(x)) return d;
+  const s = x.toLocaleDateString('pt-BR', long ? { weekday: 'short', day: '2-digit', month: '2-digit' } : { day: '2-digit', month: '2-digit' });
+  return s.replace('.', '').replace(/^\w/, (c) => c.toUpperCase());
+}
+function statusInfo() {
+  const st = S.settings, P = byId();
+  const fin = S.matches.find((m) => m.id === 'r4m1');
+  if (fin?.winner) return { k: 'Campeão', v: P[fin.winner]?.nick || '—' };
+  const live = S.matches.filter((m) => m.status === 'ao_vivo');
+  if (live.length) { const m = live[0]; return { k: 'Ao vivo · ' + ROUND_NAMES[m.round], v: `${P[m.p1]?.nick || '?'} x ${P[m.p2]?.nick || '?'}`, live: true }; }
+  if (st.date) {
+    const w = checkinWindow(st), ci = w.open, cl = w.close, go = w.start, now = new Date();
+    const cd = (ms) => { const s = Math.floor(ms / 1000), d = Math.floor(s / 86400); return d ? `${d}d ${pad(Math.floor(s % 86400 / 3600))}h ${pad(Math.floor(s % 3600 / 60))}min` : `${pad(Math.floor(s / 3600))}:${pad(Math.floor(s % 3600 / 60))}:${pad(s % 60)}`; };
+    if (now < ci) return { k: 'Check-in abre em', v: cd(ci - now), tick: true };
+    if (now < cl) return { k: 'Check-in aberto · fecha em', v: cd(cl - now), tick: true };
+    if (now < go) return { k: 'Primeira batalha em', v: cd(go - now), tick: true };
+    if (S.matches.some((m) => m.winner)) return { k: 'Em andamento', v: ROUND_NAMES[Math.min(4, Math.max(...S.matches.filter((m) => m.winner).map((m) => m.round)) + 1)] };
+    return { k: 'Hoje', v: 'Batalhas às ' + (st.start || '20:00') };
+  }
+  return { k: 'Data', v: 'A confirmar' };
+}
+function paintStatus() {
+  const i = statusInfo(), el = $('#status');
+  el.className = 'status' + (i.live ? ' live' : '');
+  el.replaceChildren(h('div', { class: 'k' }, i.live ? h('span', { class: 'dot' }) : null, i.k), h('div', { class: 'v', title: i.v }, i.v));
+  return i;
+}
+function renderHero() {
+  const st = S.settings, name = st.name || DEFAULT_SETTINGS.name;
+  document.title = name;
+  $('#title').textContent = name;
+  $('#kicker').textContent = `${name} · por ${st.host || 'Raphael Madeiras'}`;
+  $('#lede').replaceChildren(
+    h('b', null, `${maxPlayers()} jogadores no mata-mata.`), ' ',
+    `Confrontos de 1v1 até ${ft(st)} vitórias, num mapa privado. Check-in das ${st.checkin || '19:00'} às ${st.checkinEnd || '19:45'}, primeira batalha às ${st.start || '20:00'}. Quem faltar dá lugar a um reserva.`);
+  const acts = [];
+  const open = openSpots();
+  if (st.registrationsOpen) acts.push(h('button', { class: 'btn', onclick: () => goTo('inscricao') }, open ? (open === 1 ? 'Pegar a última vaga' : `Inscrever-se · ${open} vagas`) : 'Entrar como reserva'));
+  liveLinks(st).forEach(([n, u], i) => acts.push(h('a', { class: 'btn ' + (i ? 'dark' : 'alt'), href: u, target: '_blank', rel: 'noopener' }, icon('play'), 'Live no ' + n)));
+  acts.push(h('button', { class: 'btn line', onclick: () => goTo('chave') }, 'Ver a chave'));
+  $('#heroActions').replaceChildren(...acts);
+  paintStatus();
+  const first = (st.prizes || []).find((p) => p.prize && !/a definir/i.test(p.prize));
+  const it = (k, v) => h('div', { class: 'it' }, h('span', null, k), h('b', null, v));
+  $('#ticker').replaceChildren(
+    it('Data', fmtDate(st.date)), it('Check-in', `${st.checkin || '19:00'}–${st.checkinEnd || '19:45'}`), it('1ª batalha', st.start || '20:00'),
+    it('Vagas', `${approved().length}/${maxPlayers()}`), it('Confronto', `Primeiro a ${ft(st)}`),
+    first ? it('Prêmio', first.prize) : '');
+}
+let tickT;
+function startTicker() { clearInterval(tickT); tickT = setInterval(() => { if (S && !isPainel() && statusInfo().tick) paintStatus(); }, 1000); }
+
+/* ---- ao vivo ---- */
+function renderLive() {
+  const live = S.matches.filter((m) => m.status === 'ao_vivo').sort((a, b) => a.round - b.round || a.slot - b.slot), P = byId();
+  const mine = S.me.player && ['aprovado'].includes(S.me.player.status) ? S.me.player.id : null;
+  const nextMine = mine && upcoming(2).find((m) => m.p1 === mine || m.p2 === mine);
+  const nb = $('#nextBand');
+  nb.hidden = !nextMine;
+  if (nextMine) nb.replaceChildren(h('div', { class: 'wrap' }, h('b', null, upcoming(1)[0]?.id === nextMine.id ? 'Você joga em seguida!' : 'Seu confronto está chegando.'), ` ${nick2(nextMine.p1)} x ${nick2(nextMine.p2)} · fique no Fortnite e aceite o convite do Raphael.`));
+  $('#liveBand').hidden = !live.length;
+  const adm = S.me.isAdmin;
+  const qb = (m, f, d) => h('button', { class: 'btn xs ' + (d > 0 ? 'ok' : 'dark'), 'aria-label': `${d > 0 ? 'Somar' : 'Tirar'} vitória de ${P[m[f === 's1' ? 'p1' : 'p2']]?.nick || ''}`, onclick: () => quickScore(m.id, f, d) }, d > 0 ? '+1' : '−1');
+  $('#liveList').replaceChildren(...live.map((m) => h('div', { class: 'vs' },
+    h('div', { class: 'p', title: P[m.p1]?.nick || '' }, P[m.p1]?.nick || 'A definir'),
+    h('div', { class: 'sc' }, adm ? [qb(m, 's1', -1), qb(m, 's1', 1)] : null, m.s1 ?? 0, h('i', null, 'x'), m.s2 ?? 0, adm ? [qb(m, 's2', 1), qb(m, 's2', -1)] : null),
+    h('div', { class: 'p r', title: P[m.p2]?.nick || '' }, P[m.p2]?.nick || 'A definir'),
+    h('div', { class: 'meta' }, `${ROUND_NAMES[m.round]} · jogo ${m.slot} · primeiro a ${ft(S.settings)}`))));
+}
+
+async function quickScore(id, f, d) {
+  const ed = bracketEditor(), m = ed.map[id], target = ft(S.settings);
+  const val = Math.max(0, Math.min(target, (m[f] ?? 0) + d));
+  ed.patch(id, { [f]: val, [f === 's1' ? 's2' : 's1']: m[f === 's1' ? 's2' : 's1'] ?? 0 });
+  let msg = '';
+  if (val >= target) { ed.setWinner(id, f === 's1' ? m.p1 : m.p2); msg = `${byId()[f === 's1' ? m.p1 : m.p2]?.nick} fechou em ${target} e avançou!`; }
+  await run(() => api.saveMatches(ed.list()), msg);
+}
+
+const nick2 = (id) => byId()[id]?.nick || 'A definir';
+/* ---- chave ---- */
+function mCard(m, sd) {
+  const admin = S.me.isAdmin, P = byId();
+  const row = (f, sc) => {
+    const pid = m[f], p = pid && P[pid];
+    const cls = m.winner && pid ? (m.winner === pid ? ' win' : ' lose') : '';
+    const nm = p ? h('span', { class: 'nm', title: p.nick }, p.nick) : m.round === 1 ? h('span', { class: 'nm open' }, 'Vaga aberta') : h('span', { class: 'nm tbd' }, 'A definir');
+    return h('div', { class: 'row' + cls }, h('span', { class: 'seed' }, p && sd[pid] ? sd[pid] : ''), nm, h('span', { class: 'sc' }, sc ?? ''));
+  };
+  const live = m.status === 'ao_vivo';
+  return h('div', {
+    class: 'm' + (admin ? ' click' : '') + (live ? ' is-live' : ''), 'data-id': m.id,
+    tabindex: admin ? 0 : null, role: admin ? 'button' : null, 'aria-label': admin ? `Editar ${ROUND_NAMES[m.round]}, jogo ${m.slot}` : null,
+    onclick: admin ? () => matchModal(m.id) : null,
+    onkeydown: admin ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); matchModal(m.id); } } : null,
+  }, live ? h('span', { class: 'flag live' }, 'Ao vivo') : m.wo ? h('span', { class: 'flag wo' }, 'W.O.') : null, row('p1', m.s1), row('p2', m.s2));
+}
+function renderBracket() {
+  const sec = $('#chave'), sd = seeds(), P = byId();
+  const done = S.matches.filter((m) => m.winner).length;
+  const head = h('div', { class: 'head' },
+    h('div', null, h('h2', null, 'A chave'), h('div', { class: 'sub' }, `${done} de 15 confrontos decididos · ${fmtLabel(S.settings)}`)),
+    h('div', { class: 'legend' },
+      h('span', null, h('i', { style: 'background:var(--win)' }), 'Avançou'),
+      h('span', null, h('i', { style: 'background:var(--live)' }), 'Ao vivo'),
+      h('span', null, h('i', { style: 'background:var(--mustard)' }), 'W.O.'),
+      S.me.isAdmin ? h('span', null, icon('edit'), 'Clique no confronto para editar') : null));
+  const fin = S.matches.find((m) => m.id === 'r4m1'); const champ = fin?.winner && P[fin.winner];
+  let body;
+  if (mq.matches) {
+    if (mRound == null) mRound = (ROUNDS.find((r) => S.matches.some((m) => m.round === r && !m.winner && (m.p1 || m.p2))) || 1);
+    const ms = S.matches.filter((m) => m.round === mRound).sort((a, b) => a.slot - b.slot);
+    body = h('div', null,
+      h('div', { class: 'rtabs', role: 'group', 'aria-label': 'Rodada' }, ROUNDS.map((r) => h('button', { 'aria-pressed': String(r === mRound), onclick: () => { mRound = r; renderBracket(); } }, ROUND_NAMES[r]))),
+      h('div', { class: 'mlist' }, ms.map((m) => { const n = nextOf(m); return h('div', null, mCard(m, sd), h('div', { class: 'mnext' }, `Jogo ${m.slot}` + (n ? ` · vencedor vai para ${ROUND_NAMES[m.round + 1]}, jogo ${Math.ceil(m.slot / 2)}` : ' · vale o título'))); })),
+      mRound === 4 ? h('div', { class: 'champ', style: 'width:100%;margin-top:16px' }, champCard(champ)) : null);
+  } else {
+    const board = h('div', { class: 'board' });
+    for (const r of ROUNDS) {
+      const ms = S.matches.filter((m) => m.round === r).sort((a, b) => a.slot - b.slot);
+      board.append(h('div', { class: 'round' }, h('div', { class: 'rhead' }, h('b', null, ROUND_NAMES[r]), h('span', null, `${ms.length} ${ms.length > 1 ? 'jogos' : 'jogo'}`)),
+        h('div', { class: 'rbody' }, ms.map((m) => h('div', { class: 'cell' }, mCard(m, sd))))));
+    }
+    board.append(h('div', { class: 'champ' }, h('div', { class: 'rhead' }, h('b', null, 'Título'), h('span', null, '')), h('div', { class: 'rbody' }, h('div', { class: 'cell' }, champCard(champ)))));
+    const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'); svg.setAttribute('class', 'lines');
+    for (const [c, col, w] of [['dim', 'rgba(243,234,216,.2)', 2], ['won', '#f28a1f', 2.5]]) { const p = document.createElementNS(NS, 'path'); p.setAttribute('class', c); p.setAttribute('fill', 'none'); p.setAttribute('stroke', col); p.setAttribute('stroke-width', w); svg.append(p); }
+    board.prepend(svg);
+    body = h('div', { class: 'bracket-scroll' }, board);
+    requestAnimationFrame(drawLines);
+  }
+  sec.replaceChildren(h('div', { class: 'wrap' }, head, body));
+}
+function champCard(champ) {
+  return h('div', { class: 'champ-card' }, h('img', { src: 'trofeu.webp', alt: '', width: 96, height: 96, class: 'cup' }), h('div', { class: 'lbl' }, 'Campeão'), champ ? h('div', { class: 'nm' }, champ.nick) : h('div', { class: 'nm tbd' }, '?'));
+}
+function drawLines() {
+  const board = $('.board'); if (!board) return;
+  const svg = board.querySelector('svg.lines'), b = board.getBoundingClientRect();
+  svg.setAttribute('width', board.scrollWidth); svg.setAttribute('height', board.scrollHeight);
+  let dim = '', won = '';
+  for (const m of S.matches) {
+    const a = board.querySelector(`[data-id="${m.id}"]`), n = nextOf(m);
+    const t = n ? board.querySelector(`[data-id="${n.id}"]`) : board.querySelector('.champ-card');
+    if (!a || !t) continue;
+    const ra = a.getBoundingClientRect(), rt = t.getBoundingClientRect();
+    const x1 = ra.right - b.left, y1 = ra.top + ra.height / 2 - b.top, x2 = rt.left - b.left, y2 = rt.top + rt.height / 2 - b.top, xm = x1 + (x2 - x1) / 2;
+    const d = `M${x1} ${y1}H${xm}V${y2}H${x2}`;
+    if (m.winner) won += d; else dim += d;
+  }
+  svg.querySelector('.dim').setAttribute('d', dim); svg.querySelector('.won').setAttribute('d', won);
+}
+const onResize = () => requestAnimationFrame(drawLines);
+addEventListener('resize', onResize);
+mq.addEventListener('change', () => S && !isPainel() && renderBracket());
+
+/* ---- jogadores ---- */
+function renderPlayers() {
+  const sd = seeds();
+  const ap = approved().sort((a, b) => (sd[a.id] || 99) - (sd[b.id] || 99) || a.nick.localeCompare(b.nick));
+  const ci = ap.filter((p) => p.checked_in).length, res = reserves();
+  const aus = S.players.filter((p) => p.status === 'ausente');
+  $('#jogadores').replaceChildren(h('div', { class: 'wrap' },
+    h('div', { class: 'head' }, h('div', null, h('h2', null, 'Jogadores'), h('div', { class: 'sub' }, `${ap.length} de ${maxPlayers()} confirmados · ${ci} com check-in feito`))),
+    h('div', { class: 'roster-grid' },
+      ap.length ? h('div', { class: 'roster' }, ap.map((p) => {
+        const tk = handle(p.tiktok);
+        return h('div', { class: 'pl' }, h('span', { class: 'num' }, sd[p.id] || '–'),
+          h('div', null, h('div', { class: 'n', title: p.nick }, p.nick), h('div', { class: 'h' }, tk ? h('a', { href: `https://www.tiktok.com/@${tk}`, target: '_blank', rel: 'noopener' }, '@' + tk) : ' ')),
+          p.checked_in ? h('span', { class: 'st on' }, 'Online') : h('span', { class: 'st' }, 'Sem check-in'));
+      })) : h('div', { class: 'empty' }, 'Ninguém confirmado ainda.'),
+      h('div', null,
+        h('div', { class: 'bench' }, h('h3', null, `Reservas (${res.length})`),
+          h('p', { class: 'muted small', style: 'margin:-6px 0 8px' }, 'Faltou alguém na hora? Entra o próximo da fila.'),
+          res.length ? h('ol', null, res.map((p, i) => h('li', null, h('span', { class: 'o' }, `${i + 1}º`), h('span', { class: 'n', title: p.nick }, p.nick), p.checked_in ? h('span', { class: 'st on' }, 'Online') : null))) : h('div', { class: 'empty' }, 'Ninguém na fila ainda.')),
+        aus.length ? h('p', { class: 'muted small mt' }, 'Ausentes: ', aus.map((p) => p.nick).join(', ')) : null))));
+}
+
+/* ---- premiação + regras ---- */
+function renderPrizes() {
+  const st = S.settings, prizes = (st.prizes || []).filter((p) => p.place || p.prize);
+  const step = (i) => { const p = prizes[i]; if (!p) return h('div'); const tbd = /a definir/i.test(p.prize || ''); return h('div', { class: 'step s' + (i + 1) }, i === 0 ? h('img', { class: 'podium-cup', src: 'trofeu.webp', alt: 'Troféu da Copa Madeiras', width: 180, height: 180 }) : null, h('div', { class: 'prize', style: tbd ? 'color:var(--dim)' : null }, p.prize || '—'), h('div', { class: 'block' }, String(i + 1)), h('div', { class: 'place' }, p.place)); };
+  let prizeBody;
+  if (!prizes.length) prizeBody = h('div', { class: 'empty' }, 'A premiação ainda vai ser anunciada.');
+  else if (prizes.length === 1) prizeBody = h('div', { class: 'solo' },
+    h('img', { src: 'trofeu.webp', alt: 'Troféu da Copa Madeiras', width: 220, height: 220 }),
+    h('div', null, h('div', { class: 'lbl' }, 'O campeão leva'), h('div', { class: 'big' }, prizes[0].prize), h('p', { class: 'muted', style: 'margin:8px 0 0' }, 'Premiação só para o 1º lugar nesta primeira edição. Do resto, fica a moral e o replay na live.')));
+  else prizeBody = [h('div', { class: 'podium' }, step(1), step(0), step(2)),
+    prizes.length > 3 ? h('ul', { class: 'extra-prizes' }, prizes.slice(3).map((p) => h('li', null, h('span', null, p.place), h('span', null, p.prize)))) : null];
+  $('#premios').replaceChildren(h('div', { class: 'wrap two' },
+    h('div', null, h('h2', null, 'Premiação'), prizeBody),
+    h('div', null, h('h2', null, 'Regras'),
+      h('div', { class: 'times', style: 'margin-top:14px' },
+        h('span', { class: 'time' }, 'Check-in', h('b', null, `${st.checkin || '19:00'}–${st.checkinEnd || '19:45'}`)),
+        h('span', { class: 'time' }, '1ª batalha', h('b', null, st.start || '20:00')),
+        h('span', { class: 'time' }, 'Primeiro a', h('b', null, ft(st)))),
+      (st.rules || []).length ? h('ol', { class: 'rules' }, st.rules.map((r) => h('li', null, r))) : h('div', { class: 'empty' }, 'Regras em breve.'))));
+}
+
+/* ---- inscrição ---- */
+function renderSignup() {
+  const st = S.settings, me = S.me, open = openSpots();
+  let body;
+  if (me.player) {
+    const p = me.player, s = STATUS[p.status] || STATUS.pendente;
+    const pos = p.status === 'reserva' ? reserves().findIndex((x) => x.id === p.id) + 1 : 0;
+    const msg = {
+      pendente: 'Inscrição recebida. Assim que a organização aprovar, seu nome aparece na lista de jogadores.',
+      aprovado: `Você está na chave. No dia, confirme presença entre ${st.checkin || '19:00'} e ${st.checkinEnd || '19:45'} e fique de olho no convite do Raphael no Fortnite.`,
+      reserva: `Você é o ${pos}º reserva. Confirme presença entre ${st.checkin || '19:00'} e ${st.checkinEnd || '19:45'}: se alguém da chave faltar, entra o primeiro reserva online.`,
+      recusado: 'Sua inscrição não foi aprovada desta vez.',
+      ausente: 'Você foi marcado como ausente neste campeonato.',
+    }[p.status];
+    const w = checkinWindow(st), now = new Date();
+    const canCheck = ['aprovado', 'reserva'].includes(p.status);
+    const ciOpen = w && now >= w.open && now <= w.close;
+    const ciBox = !canCheck ? null : p.checked_in
+      ? h('div', { class: 's ci done' }, h('span', { class: 'st on' }, 'Presença confirmada'))
+      : ciOpen ? h('div', { class: 's ci' }, h('button', { class: 'btn ok', onclick: () => run(() => api.checkIn(), 'Presença confirmada. Boa sorte!') }, 'Confirmar presença'))
+      : h('div', { class: 's ci muted small' }, w && now < w.open ? `O botão de check-in aparece aqui em ${fmtDate(st.date)}, às ${st.checkin || '19:00'}.` : 'O check-in já foi encerrado.');
+    body = h('div', { class: 'panel mine' }, h('div', { class: 'n', title: p.nick }, p.nick), h('span', { class: 'chip ' + s.cls }, s.label), h('div', { class: 's' }, msg), ciBox,
+      p.status === 'pendente' ? h('div', { class: 's' }, h('button', { class: 'btn xs dark', onclick: async () => { if (await confirmBox('Cancelar inscrição', 'Quer mesmo cancelar sua inscrição?', 'Cancelar inscrição', true)) run(() => api.cancelRegistration(p.id), 'Inscrição cancelada.'); } }, 'Cancelar inscrição')) : null);
+  } else if (!st.registrationsOpen) {
+    body = h('div', { class: 'panel' }, h('h3', null, 'Inscrições encerradas'), h('p', { class: 'muted', style: 'margin:0' }, 'Acompanhe a chave por aqui e pela live.'));
+  } else if (!me.signedIn) {
+    body = h('div', { class: 'panel' }, h('h3', null, 'Entre para se inscrever'), h('p', { class: 'muted', style: 'margin-top:0' }, api.mode === 'demo' ? 'Na demo, escolha um jogador de teste:' : 'Use sua conta do Discord ou Google. Não pedimos senha nem dados pessoais.'), h('div', { class: 'acts' }, loginButtons()));
+  } else {
+    const f = h('form', { class: 'panel', onsubmit: (e) => { e.preventDefault(); submit(); } },
+      h('label', { class: 'f' }, h('span', null, 'Nick no Fortnite *'), h('input', { type: 'text', name: 'nick', required: true, minlength: 2, maxlength: 32, autocomplete: 'off', placeholder: 'Como aparece no jogo' }), h('small', null, 'É por ele que seu adversário vai te adicionar.')),
+      h('div', { class: 'row2' },
+        h('label', { class: 'f' }, h('span', null, 'TikTok'), h('input', { type: 'text', name: 'tiktok', maxlength: 40, placeholder: '@seuuser' })),
+        h('label', { class: 'f' }, h('span', null, 'Discord'), h('input', { type: 'text', name: 'discord', maxlength: 40, placeholder: 'Para avisos' }), h('small', null, 'Só a organização vê.'))),
+      h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'ok', required: true }), h('span', null, `Li as regras e vou confirmar presença no dia ${fmtDate(st.date, false)}, entre ${st.checkin || '19:00'} e ${st.checkinEnd || '19:45'}.`)),
+      h('button', { class: 'btn', type: 'submit' }, open ? 'Enviar inscrição' : 'Entrar na fila de reservas'));
+    const submit = () => {
+      const nick = clean(f.nick.value, 32), tiktok = handle(f.tiktok.value), discord = clean(f.discord.value, 40);
+      if (nick.length < 2) return toast('Informe seu nick do Fortnite.', true);
+      run(() => api.register({ nick, tiktok, discord }), 'Inscrição enviada! Agora é aguardar a aprovação.');
+    };
+    body = f;
+  }
+  $('#inscricao').replaceChildren(h('div', { class: 'wrap signup' },
+    h('div', null, h('h2', null, 'Inscrição'),
+      h('p', { class: 'lede', style: 'margin-top:10px' }, open ? `${open === 1 ? 'Resta 1 vaga' : `Restam ${open} vagas`} na chave.` : 'A chave está cheia, mas a fila de reservas está aberta.'),
+      h('ul', { class: 'howto mt' },
+        h('li', null, h('b', null, 'Uma inscrição por pessoa. '), 'O login existe pra evitar perfil fake e spam.'),
+        h('li', null, h('b', null, 'A organização aprova. '), 'Seu nome só entra na lista depois disso.'),
+        h('li', null, h('b', null, 'No dia, faça o check-in aqui. '), `Das ${st.checkin || '19:00'} às ${st.checkinEnd || '19:45'} aparece o botão “Confirmar presença”.`),
+        h('li', null, h('b', null, 'Chave cheia? '), 'Você vira reserva e entra se alguém faltar no check-in.'))),
+    body));
+}
+
+/* =========================================================================
+   PAINEL DO ORGANIZADOR
+   ========================================================================= */
+function statusSelect(p) {
+  return h('select', { 'aria-label': 'Status de ' + p.nick, onchange: (e) => setStatus(p, e.target.value) },
+    Object.entries(STATUS).map(([k, v]) => h('option', { value: k, selected: p.status === k }, v.label)));
+}
+async function setStatus(p, status) {
+  if (status === 'aprovado' && p.status !== 'aprovado' && approved().length >= maxPlayers()) {
+    toast(`A chave já tem ${maxPlayers()} confirmados. ${p.nick} foi para os reservas.`, true); status = 'reserva';
+  }
+  const patch = { id: p.id, status };
+  if (status === 'reserva') patch.queue_pos = p.status === 'reserva' ? p.queue_pos : nextQueuePos();
+  if (!['aprovado', 'reserva'].includes(status)) patch.checked_in = false;
+  await run(async () => {
+    await api.updatePlayers([patch]);
+    if (status !== 'aprovado') {
+      const ed = bracketEditor();
+      for (const m of S.matches.filter((x) => x.round === 1 && !x.winner)) for (const f of ['p1', 'p2']) if (m[f] === p.id) ed.setSlot(m.id, f, null);
+      await api.saveMatches(ed.list());
+    }
+  }, `${p.nick}: ${STATUS[status].label}`);
+}
+async function moveQueue(p, dir) {
+  const q = reserves(), i = q.findIndex((x) => x.id === p.id), j = i + dir;
+  if (j < 0 || j >= q.length) return;
+  const ops = q.map((x, k) => ({ id: x.id, queue_pos: k + 1 }));
+  [ops[i].queue_pos, ops[j].queue_pos] = [ops[j].queue_pos, ops[i].queue_pos];
+  await run(() => api.updatePlayers(ops.filter((o, k) => o.queue_pos !== q[k].queue_pos)));
+}
+function placeIntoBracket(players) {
+  const ed = bracketEditor(); ed.reset();
+  const r1 = Object.values(ed.map).filter((m) => m.round === 1).sort((a, b) => a.slot - b.slot);
+  players.slice(0, 16).forEach((p, i) => { r1[Math.floor(i / 2)][i % 2 ? 'p2' : 'p1'] = p.id; });
+  return ed.list();
+}
+const nextReserve = () => reserves().find((p) => p.checked_in) || reserves()[0];
+const hasResults = () => S.matches.some((m) => m.winner || m.s1 != null || m.s2 != null || m.status !== 'aguardando');
+async function buildBracket(shuffle) {
+  const list = approved().slice().sort((a, b) => (b.checked_in - a.checked_in) || a.created_at.localeCompare(b.created_at));
+  if (!list.length) return toast('Não há jogadores confirmados.', true);
+  if (shuffle) for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+  const msg = `${shuffle ? 'Sortear os confrontos' : 'Montar a chave na ordem de inscrição'} com ${list.length} confirmados?` + (hasResults() ? ' Os resultados lançados até agora serão apagados.' : '');
+  if (!(await confirmBox(shuffle ? 'Sortear chave' : 'Montar chave', msg, shuffle ? 'Sortear' : 'Montar', hasResults()))) return;
+  run(() => api.saveMatches(placeIntoBracket(list)), 'Chave montada.');
+}
+async function resetResults() {
+  if (!(await confirmBox('Zerar resultados', 'Apaga placares e vencedores e mantém os confrontos da primeira rodada.', 'Zerar', true))) return;
+  const ed = bracketEditor(); ed.reset(); run(() => api.saveMatches(ed.list()), 'Resultados zerados.');
+}
+async function substitute(matchId, field) {
+  const m = S.matches.find((x) => x.id === matchId), out = byId()[m[field]], inn = nextReserve();
+  if (!inn) return toast('Não há reservas na fila.', true);
+  if (!(await confirmBox('Chamar reserva', `${out ? out.nick + ' sai e fica como ausente. ' : ''}${inn.nick}, 1º reserva, entra nesse confronto.`, 'Chamar reserva'))) return;
+  await run(async () => {
+    const ops = [{ id: inn.id, status: 'aprovado', queue_pos: null, checked_in: true }];
+    if (out) ops.push({ id: out.id, status: 'ausente', checked_in: false });
+    await api.updatePlayers(ops);
+    const ed = bracketEditor(); ed.setSlot(matchId, field, inn.id); await api.saveMatches(ed.list());
+  }, `${inn.nick} entrou na chave.`);
+}
+function matchModal(id) {
+  const m = S.matches.find((x) => x.id === id); if (!m) return;
+  const P = byId();
+  const pool = approved().sort((a, b) => a.nick.localeCompare(b.nick));
+  const sel = (field) => h('select', { name: field }, h('option', { value: '' }, m.round === 1 ? 'Vaga aberta' : 'A definir'),
+    pool.map((p) => h('option', { value: p.id, selected: m[field] === p.id }, p.nick)),
+    m[field] && !pool.some((p) => p.id === m[field]) ? h('option', { value: m[field], selected: true }, (P[m[field]]?.nick || '?') + ' (não confirmado)') : null);
+  const target = ft(S.settings);
+  const num = (name, v) => h('input', { type: 'number', name, min: 0, max: target, value: v ?? '', inputmode: 'numeric' });
+  const form = h('form', { onsubmit: (e) => e.preventDefault() },
+    h('div', { class: 'mm' },
+      h('label', { class: 'f', style: 'margin:0' }, h('span', null, 'Jogador 1'), sel('p1')), h('label', { class: 'f', style: 'margin:0' }, h('span', null, 'Placar'), num('s1', m.s1)),
+      h('label', { class: 'f', style: 'margin:0' }, h('span', null, 'Jogador 2'), sel('p2')), h('label', { class: 'f', style: 'margin:0' }, h('span', null, 'Placar'), num('s2', m.s2))),
+    h('label', { class: 'f', style: 'margin-top:14px' }, h('span', null, 'Situação'),
+      h('select', { name: 'status' }, [['aguardando', 'Aguardando'], ['ao_vivo', 'Ao vivo agora'], ['finalizada', 'Finalizado']].map(([v, l]) => h('option', { value: v, selected: m.status === v }, l)))));
+  const read = () => ({ p1: form.p1.value || null, p2: form.p2.value || null, s1: form.s1.value === '' ? null : Math.max(0, +form.s1.value), s2: form.s2.value === '' ? null : Math.max(0, +form.s2.value), status: form.status.value });
+  const apply = (fn, msg) => run(async () => {
+    msg = msg || '';
+    const v = read(), ed = bracketEditor();
+    ed.setSlot(id, 'p1', v.p1); ed.setSlot(id, 'p2', v.p2);
+    ed.patch(id, { s1: v.s1, s2: v.s2, status: ed.map[id].winner ? 'finalizada' : v.status });
+    if (fn) fn(ed, v);
+    else if (!ed.map[id].winner && v.p1 && v.p2 && Math.max(v.s1 ?? 0, v.s2 ?? 0) >= target && v.s1 !== v.s2) {
+      ed.setWinner(id, (v.s1 ?? 0) > (v.s2 ?? 0) ? v.p1 : v.p2); msg = 'Chegou a ' + target + ': vencedor avançou na chave.';
+    }
+    await api.saveMatches(ed.list()); closeModal(); if (msg) toast(msg);
+  });
+  const win = (field, wo) => () => {
+    const v = read(); if (!v[field]) return toast('Escolha o jogador antes.', true);
+    apply((ed) => { ed.setWinner(id, v[field], wo); if (wo) ed.patch(id, { s1: null, s2: null }); }, wo ? 'W.O. registrado.' : 'Resultado lançado.');
+  };
+  const nm = (f) => P[m[f]]?.nick || (f === 'p1' ? 'Jogador 1' : 'Jogador 2');
+  openModal(`${ROUND_NAMES[m.round]} · jogo ${m.slot}`, h('div', null, form,
+    h('button', { class: 'btn sm', onclick: () => apply(null, 'Confronto salvo.') }, 'Salvar'),
+    h('div', { class: 'divider' }),
+    h('div', { class: 'hint' }, 'Quem venceu? (salva o placar e avança na chave)'),
+    h('div', { class: 'acts' }, h('button', { class: 'btn sm ok', onclick: win('p1') }, nm('p1')), h('button', { class: 'btn sm ok', onclick: win('p2') }, nm('p2'))),
+    h('div', { class: 'acts', style: 'margin-top:8px' }, h('button', { class: 'btn xs dark', onclick: win('p1', true) }, 'W.O. para ' + nm('p1')), h('button', { class: 'btn xs dark', onclick: win('p2', true) }, 'W.O. para ' + nm('p2'))),
+    m.round === 1 && !m.winner ? [h('div', { class: 'divider' }), h('div', { class: 'hint' }, `Faltou alguém? Próximo reserva: ${nextReserve() ? nextReserve().nick + (nextReserve().checked_in ? ' (online)' : ' (sem check-in)') : 'fila vazia'}`),
+      h('div', { class: 'acts' }, h('button', { class: 'btn xs dark', disabled: !reserves().length, onclick: () => substitute(id, 'p1') }, 'Trocar ' + nm('p1')), h('button', { class: 'btn xs dark', disabled: !reserves().length, onclick: () => substitute(id, 'p2') }, 'Trocar ' + nm('p2')))] : null,
+    m.winner ? [h('div', { class: 'divider' }), h('button', { class: 'btn xs danger', onclick: () => apply((ed) => { ed.setWinner(id, null); ed.patch(id, { s1: null, s2: null, status: 'aguardando' }); }, 'Resultado desfeito.') }, 'Desfazer resultado')] : null));
+}
+function addPlayerModal() {
+  const f = h('form', { onsubmit: (e) => { e.preventDefault(); go(); } },
+    h('label', { class: 'f' }, h('span', null, 'Nick no Fortnite *'), h('input', { type: 'text', name: 'nick', required: true, maxlength: 32 })),
+    h('div', { class: 'row2' }, h('label', { class: 'f' }, h('span', null, 'TikTok'), h('input', { type: 'text', name: 'tiktok', maxlength: 40 })), h('label', { class: 'f' }, h('span', null, 'Discord'), h('input', { type: 'text', name: 'discord', maxlength: 40 }))),
+    h('label', { class: 'f' }, h('span', null, 'Entra como'), h('select', { name: 'status' }, h('option', { value: 'aprovado' }, 'Confirmado'), h('option', { value: 'reserva' }, 'Reserva'))),
+    h('button', { class: 'btn sm ok', type: 'submit' }, 'Adicionar'));
+  const go = () => {
+    const nick = clean(f.nick.value, 32); if (nick.length < 2) return toast('Informe o nick.', true);
+    let status = f.status.value;
+    if (status === 'aprovado' && approved().length >= maxPlayers()) { status = 'reserva'; toast('Chave cheia: adicionado como reserva.'); }
+    run(async () => { await api.addPlayer({ nick, tiktok: handle(f.tiktok.value), discord: clean(f.discord.value), status }); closeModal(); }, nick + ' adicionado.');
+  };
+  openModal('Adicionar jogador', h('div', null, h('p', { class: 'muted small', style: 'margin-top:0' }, 'Para quem já estava combinado e não vai criar conta.'), f));
+}
+function settingsForm() {
+  const st = S.settings;
+  const f = h('form', { onsubmit: (e) => { e.preventDefault(); save(); } },
+    h('label', { class: 'f' }, h('span', null, 'Nome do campeonato'), h('input', { type: 'text', name: 'tname', value: st.name, maxlength: 60 })),
+    h('div', { class: 'row2' },
+      h('label', { class: 'f' }, h('span', null, 'Data'), h('input', { type: 'date', name: 'date', value: st.date || '' })),
+      h('label', { class: 'f' }, h('span', null, 'Check-in abre'), h('input', { type: 'time', name: 'checkin', value: st.checkin || '19:00' })),
+      h('label', { class: 'f' }, h('span', null, 'Check-in fecha'), h('input', { type: 'time', name: 'checkinEnd', value: st.checkinEnd || '19:45' })),
+      h('label', { class: 'f' }, h('span', null, '1ª batalha'), h('input', { type: 'time', name: 'start', value: st.start || '20:00' }))),
+    h('div', { class: 'row2' },
+      h('label', { class: 'f' }, h('span', null, 'Vitórias para fechar'), h('input', { type: 'number', name: 'firstTo', min: 1, max: 30, value: ft(st) })),
+      h('label', { class: 'f' }, h('span', null, 'Live no TikTok'), h('input', { type: 'url', name: 'liveTiktok', value: st.liveTiktok || st.live || '', placeholder: 'https://www.tiktok.com/@…/live' })),
+      h('label', { class: 'f' }, h('span', null, 'Live no YouTube'), h('input', { type: 'url', name: 'liveYoutube', value: st.liveYoutube || '', placeholder: 'https://www.youtube.com/@…/live' }))),
+    h('label', { class: 'f' }, h('span', null, 'Premiação'), h('textarea', { name: 'prizes', style: 'min-height:96px' }, (st.prizes || []).map((p) => `${p.place} | ${p.prize}`).join('\n')), h('small', null, 'Uma por linha: colocação | prêmio. Com um prêmio só, aparece o card do campeão; com três ou mais, vira pódio.')),
+    h('label', { class: 'f' }, h('span', null, 'Regras'), h('textarea', { name: 'rules' }, (st.rules || []).join('\n')), h('small', null, 'Uma regra por linha.')),
+    h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'open', checked: !!st.registrationsOpen }), h('span', null, 'Inscrições abertas')),
+    h('button', { class: 'btn sm', type: 'submit' }, 'Salvar configurações'));
+  const save = () => {
+    const lines = (t) => t.split('\n').map((x) => x.trim()).filter(Boolean);
+    const data = {
+      ...st, name: clean(f.tname.value, 60) || DEFAULT_SETTINGS.name, date: f.date.value, checkin: f.checkin.value || '19:00', checkinEnd: f.checkinEnd.value || '19:45', start: f.start.value || '20:00',
+      firstTo: Math.max(1, Math.min(30, parseInt(f.firstTo.value, 10) || 7)), liveTiktok: safeUrl(f.liveTiktok.value.trim()), liveYoutube: safeUrl(f.liveYoutube.value.trim()), live: '', registrationsOpen: f.open.checked,
+      prizes: lines(f.prizes.value).slice(0, 10).map((l, i) => { const [a, ...b] = l.split('|'); return b.length ? { place: clean(a, 30) || `${i + 1}º lugar`, prize: clean(b.join('|'), 120) } : { place: `${i + 1}º lugar`, prize: clean(a, 120) }; }),
+      rules: lines(f.rules.value).slice(0, 30).map((r) => clean(r, 300)),
+    };
+    if ((f.liveTiktok.value.trim() && !data.liveTiktok) || (f.liveYoutube.value.trim() && !data.liveYoutube)) return toast('Os links da live precisam começar com https://', true);
+    run(() => api.saveSettings(data), 'Configurações salvas.');
+  };
+  return f;
+}
+function renderAdmin() {
+  const ap = approved(), res = reserves(), pend = pending(), max = maxPlayers(), C = S.contacts || {};
+  const ci = ap.filter((p) => p.checked_in).length;
+  const order = { aprovado: 0, reserva: 1, pendente: 2, ausente: 3, recusado: 4 };
+  const all = S.players.slice().sort((a, b) => order[a.status] - order[b.status] || (a.queue_pos ?? 0) - (b.queue_pos ?? 0) || a.nick.localeCompare(b.nick));
+  const stat = (v, l) => h('div', null, h('b', null, v), h('span', null, l));
+  $('#painel').replaceChildren(h('div', { class: 'wrap' },
+    h('div', { class: 'admin-head' },
+      h('button', { class: 'btn xs dark', onclick: () => (location.hash = 'chave') }, '← Voltar ao site'),
+      h('h2', { style: 'margin-top:14px' }, 'Painel do organizador'),
+      h('div', { class: 'statline' }, stat(`${ap.length}/${max}`, 'Confirmados'), stat(`${ci}/${ap.length}`, 'Check-in'), stat(res.length, 'Reservas'), stat(pend.length, 'Pedidos'))),
+    h('div', { class: 'agrid' },
+      h('div', { class: 'panel' }, h('h3', null, `Pedidos de inscrição (${pend.length})`),
+        pend.length ? pend.map((p) => h('div', { class: 'req' },
+          h('div', null, h('div', { class: 'n' }, p.nick), h('div', { class: 'muted small' }, [handle(p.tiktok) ? '@' + handle(p.tiktok) : null, C[p.id]?.discord ? 'Discord: ' + C[p.id].discord : 'sem Discord'].filter(Boolean).join(' · '))),
+          h('div', { class: 'acts' },
+            h('button', { class: 'btn xs ok', onclick: () => setStatus(p, 'aprovado') }, ap.length >= max ? 'Aprovar (reserva)' : 'Aprovar'),
+            h('button', { class: 'btn xs dark', onclick: () => setStatus(p, 'reserva') }, 'Reserva'),
+            h('button', { class: 'btn xs danger', onclick: () => setStatus(p, 'recusado') }, 'Recusar')))) : h('div', { class: 'empty' }, 'Nenhum pedido esperando.')),
+      h('div', { class: 'panel' }, h('h3', null, 'Chave'),
+        h('p', { class: 'muted small', style: 'margin-top:0' }, 'Monte a primeira rodada com os confirmados (quem fez check-in vem primeiro) ou sorteie. Depois é só clicar em cada confronto na chave para lançar placar, vencedor, W.O. ou chamar um reserva.'),
+        h('div', { class: 'acts' },
+          h('button', { class: 'btn sm', onclick: () => buildBracket(true) }, 'Sortear chave'),
+          h('button', { class: 'btn sm dark', onclick: () => buildBracket(false) }, 'Montar na ordem'),
+          h('button', { class: 'btn sm line', onclick: () => (location.hash = 'chave') }, 'Ir para a chave')),
+        h('div', { class: 'acts mt' },
+          h('button', { class: 'btn xs danger', onclick: resetResults }, 'Zerar resultados'),
+          api.mode === 'demo' ? h('button', { class: 'btn xs dark', onclick: async () => { if (await confirmBox('Restaurar demo', 'Volta os dados de demonstração ao estado inicial.', 'Restaurar', true)) run(() => api.resetDemo(), 'Demo restaurada.'); } }, 'Restaurar dados da demo') : null))),
+    h('div', { class: 'panel' },
+      h('div', { class: 'head', style: 'margin-bottom:6px' }, h('h3', { style: 'margin:0' }, `Jogadores (${S.players.length})`), h('button', { class: 'btn sm ok', onclick: addPlayerModal }, 'Adicionar jogador')),
+      h('p', { class: 'muted small', style: 'margin-top:0' }, `Check-in das ${S.settings.checkin || '19:00'} às ${S.settings.checkinEnd || '19:45'}. Quem tem conta confirma sozinho pelo site; marque aqui quem foi adicionado manualmente.`),
+      h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl' },
+        h('thead', null, h('tr', null, h('th', null, 'Jogador'), h('th', null, 'Discord'), h('th', null, 'Status'), h('th', null, 'Check-in'), h('th', null, ''))),
+        h('tbody', null, all.map((p) => h('tr', null,
+          h('td', { class: 'n' }, p.nick, p.status === 'reserva' ? h('span', { class: 'muted small' }, ` · ${res.findIndex((x) => x.id === p.id) + 1}º reserva`) : null),
+          h('td', null, C[p.id]?.discord || h('span', { class: 'muted' }, '—')),
+          h('td', null, statusSelect(p)),
+          h('td', null, ['aprovado', 'reserva'].includes(p.status) ? h('label', { class: 'toggle' }, h('input', { type: 'checkbox', checked: p.checked_in, onchange: (e) => run(() => api.updatePlayers([{ id: p.id, checked_in: e.target.checked }])) }), p.checked_in ? 'Online' : 'Não') : h('span', { class: 'muted' }, '—')),
+          h('td', { class: 'r' }, h('span', { class: 'acts', style: 'justify-content:flex-end' },
+            p.status === 'reserva' ? [h('button', { class: 'btn xs dark', 'aria-label': 'Subir na fila', title: 'Subir na fila', onclick: () => moveQueue(p, -1) }, icon('up')), h('button', { class: 'btn xs dark', 'aria-label': 'Descer na fila', title: 'Descer na fila', onclick: () => moveQueue(p, 1) }, icon('down'))] : null,
+            h('button', { class: 'btn xs dark', 'aria-label': 'Remover ' + p.nick, title: 'Remover', onclick: async () => { if (await confirmBox('Remover jogador', `Remover ${p.nick} do campeonato? Ele sai da chave também.`, 'Remover', true)) run(() => api.deletePlayer(p.id), 'Removido.'); } }, icon('trash')))))))))),
+    h('div', { class: 'panel mt' }, h('h3', null, 'Overlay da live'),
+      h('p', { class: 'muted small', style: 'margin-top:0' }, 'Placar, “a seguir”, check-in, rodada e alertas que se atualizam sozinhos conforme você lança os resultados aqui. Funciona no OBS (Fonte → Navegador) e no TikTok LIVE Studio (Adicionar fonte → Link). Live feita só pelo celular não aceita overlay.'),
+      h('div', { class: 'acts' },
+        h('a', { class: 'btn sm', href: 'overlay.html#editar-horizontal' }, 'Editar overlay horizontal'),
+        h('a', { class: 'btn sm dark', href: 'overlay.html#editar-vertical' }, 'Editar overlay vertical'))),
+    h('div', { class: 'panel mt', style: 'margin-bottom:40px' }, h('h3', null, 'Configurações do campeonato'), settingsForm())));
+}
+
+/* ------------------------------ boot ------------------------------ */
+(async function boot() {
+  const live = LIVE_MODE;
+  try { api = await makeApi(); }
+  catch (e) { console.error(e); $('#loading').textContent = 'Não foi possível conectar. Tente recarregar a página.'; return; }
+  api.onChange(refresh);
+  await refresh();
+  startTicker();
+  const id = location.hash.slice(1);
+  if (SECTIONS.includes(id)) requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
+})();
+</script>
+</body>
+</html>
