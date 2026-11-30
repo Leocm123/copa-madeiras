@@ -10,5 +10,5 @@ const CONFIG = {
   // Console do Neon → Settings → Better Auth → Project Info (termina em /auth)
   neonAuthUrl: 'https://ep-shiny-forest-b6625cvo.neonauth.c-2.sa-east-1.aws.neon.tech/neondb/auth',
   // Botões de login, na ordem. O Google é obrigatório (é como os admins entram).
-  loginProviders: ['google', 'discord'],
+  loginProviders: ['google'],   // para ativar o Discord depois: ['google', 'discord'] (precisa configurar no Neon)
 };

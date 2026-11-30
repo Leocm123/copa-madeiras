@@ -237,7 +237,7 @@ function toast(msg, err = false) {
 const P = () => byId();
 const nick = (id) => P()[id]?.nick || 'A definir';
 const pad = (n) => String(n).padStart(2, '0');
-function cdText(ms) { const s = Math.max(0, Math.floor(ms / 1000)); const hh = Math.floor(s / 3600); return (hh ? hh + ':' : '') + pad(Math.floor(s % 3600 / 60)) + ':' + pad(s % 60); }
+function cdText(ms) { const s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), hh = Math.floor(s % 86400 / 3600); if (d) return `${d}d ${pad(hh)}h`; return (hh ? hh + ':' : '') + pad(Math.floor(s % 3600 / 60)) + ':' + pad(s % 60); }
 function liveMatch() { return S.matches.filter((m) => m.status === 'ao_vivo').sort(matchOrder)[0] || null; }
 function inCheckin() { const w = checkinWindow(S.settings), n = new Date(); return !!w && n >= w.open && n <= w.close; }
 function currentRound() {
@@ -253,6 +253,22 @@ function layoutFor(fmt) {
 }
 
 /* ---------- conteúdo de cada peça ---------- */
+// No editor, se a chave ainda estiver vazia, usa nomes de exemplo para dar para posicionar tudo.
+const SAMPLE_NICKS = ['LENHADOR_X', 'MACHADINHA', 'PINHEIRO.FN', 'SERRA_TICO', 'TORA_FORTE', 'LASCA.FN', 'TOCO_DE_PINHO', 'SERRAELETRICA'];
+function sampleState() {
+  const players = SAMPLE_NICKS.map((n, i) => ({ id: 'ex' + i, nick: n, status: 'aprovado', checked_in: i % 3 !== 2, created_at: '' }));
+  const matches = emptyMatches();
+  matches.filter((m) => m.round === 1).slice(0, 4).forEach((m, i) => { m.p1 = 'ex' + (i * 2); m.p2 = 'ex' + (i * 2 + 1); });
+  matches[0].winner = 'ex0'; matches[0].s1 = 7; matches[0].s2 = 4; matches[0].status = 'finalizada';
+  matches[1].status = 'ao_vivo'; matches[1].s1 = 4; matches[1].s2 = 3;
+  return { players, matches };
+}
+function withSample(fn) {
+  if (!MODE.edit || S.matches.some((m) => m.p1 && m.p2)) return fn();
+  const real = { players: S.players, matches: S.matches }, ex = sampleState();
+  S.players = ex.players; S.matches = ex.matches;
+  try { return fn(); } finally { S.players = real.players; S.matches = real.matches; }
+}
 function sampleMatch() {
   const m = S.matches.filter((x) => x.p1 && x.p2).sort(matchOrder)[0];
   return m ? { ...m, s1: 4, s2: 3, status: 'ao_vivo' } : { id: 'x', round: 1, slot: 1, p1: null, p2: null, s1: 4, s2: 3, status: 'ao_vivo' };
@@ -309,7 +325,7 @@ function wAlerta() {
     a.type === 'champ' ? h('img', { class: 'cup', src: 'trofeu.webp', alt: '' }) : null,
     h('div', { class: 'k' }, a.k), h('div', { class: 'big' }, a.big), a.sub ? h('div', { class: 'sub' }, a.sub) : null));
 }
-const RENDER = { placar: wPlacar, proximos: wProximos, checkin: wCheckin, rodada: wRodada, info: wInfo, marca: wMarca, alerta: wAlerta };
+const RENDER = Object.fromEntries(Object.entries({ placar: wPlacar, proximos: wProximos, checkin: wCheckin, rodada: wRodada, info: wInfo, marca: wMarca, alerta: wAlerta }).map(([k, f]) => [k, () => withSample(f)]));
 
 /* ---------- alertas a partir das mudanças ---------- */
 function detectAlerts() {
