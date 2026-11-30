@@ -5,6 +5,7 @@ HTML + CSS + JS puro, sem build:
 - `overlay.html` — overlay da live (OBS / TikTok LIVE Studio) e o editor de layout
 - `controle.html` — Mesa de controle (celular) para o moderador e os admins operarem o placar
 - `migracao-moderador.sql` — adiciona o papel de moderador num banco já criado
+- `migracao-convites.sql` — adiciona os links de convite (rode depois da de moderador)
 - `config.js` — **o único arquivo que você edita** (URLs do Neon)
 - `core.js` — código compartilhado entre site e overlay
 - `schema.sql` — banco (Neon/Postgres), regras de segurança e check-in
@@ -81,3 +82,13 @@ Painel do admin → **Overlay da live** → "Editar overlay horizontal" ou "vert
 - **Adicionar o moderador:** ele entra uma vez no site com o Google; depois um admin vai em Painel → **Moderador e Mesa de controle** → coloca o e-mail → Adicionar.
 - **Banco já criado antes disso?** Rode `migracao-moderador.sql` uma vez no SQL Editor. (Quem rodar o `schema.sql` do zero já recebe tudo.)
 - Fica bom deixar a Mesa aberta no celular durante a live: ela mantém a tela acesa e atualiza sozinha a cada poucos segundos.
+
+## Convites para jogadores cadastrados pelo admin
+
+Quem você adiciona pelo Painel fica "sem conta". Para a pessoa ter acesso ao próprio jogador (ver status, fazer check-in sozinha):
+
+1. Painel → tabela de jogadores → **Convite** no jogador.
+2. Copie o link (ou a mensagem pronta) e mande **no privado** para essa pessoa.
+3. Ela abre, entra com o Google e confirma "Sou FULANO". A conta fica ligada ao jogador.
+
+O link funciona uma vez; gerar de novo invalida o anterior. Digitar o mesmo nick numa inscrição nova **não** liga nada: o banco recusa nick repetido. Banco criado antes? Rode `migracao-convites.sql`.

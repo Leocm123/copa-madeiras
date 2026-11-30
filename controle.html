@@ -37,7 +37,9 @@ button,input{font:inherit;color:inherit}
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;background:rgba(12,18,14,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .top img{width:38px;height:auto}
 .top h1{margin:0;font:400 22px/1 var(--display);text-transform:uppercase;flex:1}
-.top .who{font:700 14px var(--cond);color:var(--muted);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
+.top .who{font:700 14px var(--cond);color:var(--muted);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:30vw}
+.top .b.sm{min-height:38px;padding:0 10px;font-size:14px}
+@media (max-width:400px){.top .who{display:none}.top h1{font-size:19px}}
 .sync{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
 .sync.busy{background:var(--mustard)}
 main{max-width:720px;margin:0 auto;padding:14px 14px 40px}
@@ -114,6 +116,7 @@ summary{cursor:pointer;font:800 16px var(--cond);text-transform:uppercase;color:
   <span class="sync" id="sync" title="Sincronizado"></span>
   <span class="who" id="who"></span>
   <a class="b sm line" href="index.html#chave">Site</a>
+  <button class="b sm line" id="outBtn" hidden>Sair</button>
 </div>
 <main id="app"><div class="empty">Carregando…</div></main>
 <div class="modal-bg" id="modalBg" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><h3 id="mTitle"></h3><p id="mText"></p><div class="row" id="mActs"></div></div></div>
@@ -250,6 +253,7 @@ function checkinSection() {
 }
 function render() {
   const app = $('#app');
+  $('#outBtn').hidden = !S.me.signedIn;
   $('#who').textContent = S.me.signedIn ? (S.me.isAdmin ? 'Admin' : S.me.isModerator ? 'Moderador' : S.me.label) : '';
   if (!S.me.signedIn) {
     app.replaceChildren(h('div', { class: 'gate' }, h('h2', null, 'Mesa de controle'), h('p', null, 'Entre com a conta que a organização liberou como moderador ou admin.'),
@@ -282,6 +286,7 @@ function render() {
     h('p', { class: 'empty', style: 'font-size:13px;text-transform:none;font-family:Barlow,sans-serif' }, api.mode === 'demo' ? 'Modo demonstração: os dados ficam só neste navegador.' : 'Tudo que você muda aqui aparece no site e no overlay da live em poucos segundos.')));
 }
 
+$('#outBtn').addEventListener('click', () => act(() => api.signOut(), 'Você saiu.'));
 (async function boot() {
   try { api = await makeApi(); } catch (e) { console.error(e); $('#app').textContent = 'Não foi possível conectar. Recarregue a página.'; return; }
   api.onChange(() => { if (!busy) refresh(); });

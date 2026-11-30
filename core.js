@@ -193,6 +193,21 @@ function makeDemoApi() {
     async saveSettings(data) { requireAdmin(); db.settings = { ...data }; commit(); },
     async resetDemo() { db = seed(); commit(); },
     async listModerators() { requireAdmin(); return clone(db.moderators || []); },
+    async createInvite(playerId) {
+      requireAdmin(); const p = db.players.find((x) => x.id === playerId);
+      if (!p) throw new Error('Jogador não encontrado.'); if (p.user_id) throw new Error('Esse jogador já tem uma conta ligada.');
+      const code = uid().replace(/-/g, '').slice(0, 32); db.invites = { ...(db.invites || {}), [code]: playerId };
+      for (const [c, pid] of Object.entries(db.invites)) if (pid === playerId && c !== code) delete db.invites[c];
+      commit(); return code;
+    },
+    async inviteInfo(code) { const pid = (db.invites || {})[code]; const p = pid && db.players.find((x) => x.id === pid && !x.user_id); return p ? { nick: p.nick } : null; },
+    async claimInvite(code) {
+      const s = me(); if (!s) throw new Error('Entre com sua conta para aceitar o convite.');
+      const pid = (db.invites || {})[code]; const p = pid && db.players.find((x) => x.id === pid && !x.user_id);
+      if (!p) throw new Error('Convite inválido ou já usado. Peça um novo para a organização.');
+      if (db.players.some((x) => x.user_id === s.userId)) throw new Error('Sua conta já está ligada a outro jogador.');
+      p.user_id = s.userId; delete db.invites[code]; commit(); return p.nick;
+    },
     async addModerator(email) {
       requireAdmin(); const e = String(email || '').trim().toLowerCase();
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) throw new Error('Informe um e-mail válido.');
@@ -319,6 +334,9 @@ async function makeNeonApi() {
       done();
     },
     async listModerators() { return must(await sb.rpc('list_moderators')) || []; },
+    async createInvite(playerId) { return must(await sb.rpc('create_invite', { p_player_id: playerId })); },
+    async inviteInfo(code) { const r = await sb.rpc('invite_info', { p_code: code }); return (r.data || [])[0] || null; },
+    async claimInvite(code) { const n = must(await sb.rpc('claim_invite', { p_code: code })); done(); return n; },
     async addModerator(email) { must(await sb.rpc('add_moderator', { p_email: String(email || '').trim() })); done(); },
     async removeModerator(id) { must(await sb.rpc('remove_moderator', { p_user_id: id })); done(); },
     async saveSettings(data) { done(must(await sb.from('settings').upsert({ id: 1, data }))); },

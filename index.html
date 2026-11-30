@@ -458,6 +458,7 @@ $('#nav').addEventListener('click', (e) => { const b = e.target.closest('button[
 $('#brandLink').addEventListener('click', (e) => { e.preventDefault(); if (isPainel()) location.hash = 'chave'; window.scrollTo({ top: 0 }); });
 addEventListener('hashchange', () => {
   if (!S) return; render();
+  if (location.hash.startsWith('#convite-')) { handleInvite(); return; }
   const id = location.hash.slice(1);
   if (SECTIONS.includes(id)) requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
   else window.scrollTo({ top: 0 });
@@ -909,12 +910,14 @@ function renderAdmin() {
       h('div', { class: 'tbl-wrap' }, h('table', { class: 'tbl' },
         h('thead', null, h('tr', null, h('th', null, 'Jogador'), h('th', null, 'Discord'), h('th', null, 'Status'), h('th', null, 'Check-in'), h('th', null, ''))),
         h('tbody', null, all.map((p) => h('tr', null,
-          h('td', { class: 'n' }, p.nick, p.status === 'reserva' ? h('span', { class: 'muted small' }, ` · ${res.findIndex((x) => x.id === p.id) + 1}º reserva`) : null),
+          h('td', { class: 'n' }, p.nick, p.status === 'reserva' ? h('span', { class: 'muted small' }, ` · ${res.findIndex((x) => x.id === p.id) + 1}º reserva`) : null,
+            h('span', { class: 'muted small', style: 'display:block;font-family:var(--body);text-transform:none;font-weight:500' }, p.user_id ? 'com conta' : 'sem conta')),
           h('td', null, C[p.id]?.discord || h('span', { class: 'muted' }, '—')),
           h('td', null, statusSelect(p)),
           h('td', null, ['aprovado', 'reserva'].includes(p.status) ? h('label', { class: 'toggle' }, h('input', { type: 'checkbox', checked: p.checked_in, onchange: (e) => run(() => api.updatePlayers([{ id: p.id, checked_in: e.target.checked }])) }), p.checked_in ? 'Online' : 'Não') : h('span', { class: 'muted' }, '—')),
           h('td', { class: 'r' }, h('span', { class: 'acts', style: 'justify-content:flex-end' },
             p.status === 'reserva' ? [h('button', { class: 'btn xs dark', 'aria-label': 'Subir na fila', title: 'Subir na fila', onclick: () => moveQueue(p, -1) }, icon('up')), h('button', { class: 'btn xs dark', 'aria-label': 'Descer na fila', title: 'Descer na fila', onclick: () => moveQueue(p, 1) }, icon('down'))] : null,
+            p.user_id ? null : h('button', { class: 'btn xs', title: 'Gerar link de convite', onclick: () => inviteModal(p) }, 'Convite'),
             h('button', { class: 'btn xs dark', 'aria-label': 'Remover ' + p.nick, title: 'Remover', onclick: async () => { if (await confirmBox('Remover jogador', `Remover ${p.nick} do campeonato? Ele sai da chave também.`, 'Remover', true)) run(() => api.deletePlayer(p.id), 'Removido.'); } }, icon('trash')))))))))),
     h('div', { class: 'panel mt', id: 'modPanel' }, h('h3', null, 'Moderador e Mesa de controle'),
       h('p', { class: 'muted small', style: 'margin-top:0' }, 'O moderador usa a Mesa de controle no celular: põe o confronto ao vivo, soma os pontos, dá W.O., marca check-in e troca ausente por reserva. Ele não aprova inscrições, não apaga jogadores e não mexe nas configurações. Para adicionar, a pessoa precisa ter entrado no site uma vez com o Google.'),
@@ -929,6 +932,48 @@ function renderAdmin() {
         h('a', { class: 'btn sm', href: 'overlay.html#editar-horizontal' }, 'Editar overlay horizontal'),
         h('a', { class: 'btn sm dark', href: 'overlay.html#editar-vertical' }, 'Editar overlay vertical'))),
     h('div', { class: 'panel mt', style: 'margin-bottom:40px' }, h('h3', null, 'Configurações do campeonato'), settingsForm())));
+}
+
+/* ---- convites ---- */
+async function copyText(t, ok) { try { await navigator.clipboard.writeText(t); toast(ok || 'Copiado.'); } catch { toast('Não deu para copiar: selecione o texto e copie.', true); } }
+async function inviteModal(p) {
+  let code;
+  try { code = await api.createInvite(p.id); } catch (e) { return toast(e?.message || 'Não foi possível gerar o convite.', true); }
+  const link = location.origin + location.pathname + '#convite-' + code;
+  const msg = `Oi! Aqui é da organização da ${S.settings.name || 'Copa Madeiras'}. Este é o seu link para entrar no site como ${p.nick}: ${link}\nÉ só abrir e entrar com o Google. O link é só seu e funciona uma vez, então não repasse.`;
+  const ro = (v, rows) => h('textarea', { readonly: true, rows, style: 'min-height:0', onfocus: (e) => e.target.select() }, v);
+  openModal('Convite para ' + p.nick, h('div', null,
+    h('p', { class: 'muted', style: 'margin-top:0' }, 'Mande no privado, só para essa pessoa. Quem abrir o link e entrar com o Google fica ligado a esse jogador. Gerar de novo invalida o link anterior.'),
+    h('label', { class: 'f' }, h('span', null, 'Link'), ro(link, 2)),
+    h('label', { class: 'f' }, h('span', null, 'Mensagem pronta'), ro(msg, 5)),
+    h('div', { class: 'acts' }, h('button', { class: 'btn sm', onclick: () => copyText(link, 'Link copiado.') }, 'Copiar link'), h('button', { class: 'btn sm dark', onclick: () => copyText(msg, 'Mensagem copiada.') }, 'Copiar mensagem'))));
+}
+const INVITE_KEY = 'copaInvite';
+function pendingInvite() {
+  if (location.hash.startsWith('#convite-')) return location.hash.slice(9);
+  try { return sessionStorage.getItem(INVITE_KEY) || ''; } catch { return ''; }
+}
+function clearInvite() { try { sessionStorage.removeItem(INVITE_KEY); } catch {} if (location.hash.startsWith('#convite-')) location.hash = 'inscricao'; }
+let inviteRetry = 0;
+async function handleInvite() {
+  const code = pendingInvite(); if (!code || !S) return;
+  const info = await api.inviteInfo(code).catch(() => null);
+  if (!info) {
+    if (S.me.player) { clearInvite(); return; }
+    clearInvite();
+    return openModal('Convite inválido', h('p', { class: 'muted', style: 'margin:0' }, 'Esse link já foi usado ou não vale mais. Peça um novo para a organização.'));
+  }
+  if (!S.me.signedIn) {
+    if (inviteRetry++ < 2 && sessionStorage.getItem(INVITE_KEY)) { setTimeout(async () => { await refresh(); handleInvite(); }, 2000); return; }
+    return openModal('Convite para ' + info.nick, h('div', null,
+      h('p', { class: 'muted', style: 'margin-top:0' }, `A organização cadastrou você como ${info.nick}. Entre com sua conta para ligar ela a esse jogador. Assim você acompanha seu status e faz o check-in sozinho no dia.`),
+      h('div', { class: 'acts' }, api.loginOptions().map((o) => h('button', { class: `btn ${o.cls}`, onclick: () => { try { sessionStorage.setItem(INVITE_KEY, code); } catch {} closeModal(); inviteRetry = 0; run(async () => { await o.go(); setTimeout(handleInvite, 400); }); } }, o.label)))));
+  }
+  if (S.me.player) { clearInvite(); return openModal('Conta já ligada', h('p', { class: 'muted', style: 'margin:0' }, `Sua conta já está ligada a ${S.me.player.nick}. Se esse convite é seu e algo está errado, fale com a organização.`)); }
+  openModal('Convite para ' + info.nick, h('div', null,
+    h('p', { class: 'muted', style: 'margin-top:0' }, `Você entrou como ${S.me.label}. Confirmar que você é ${info.nick}? Isso liga sua conta a esse jogador e não dá para trocar depois sem falar com a organização.`),
+    h('div', { class: 'acts' }, h('button', { class: 'btn line sm', onclick: () => { clearInvite(); closeModal(); } }, 'Não sou eu'),
+      h('button', { class: 'btn sm ok', onclick: () => run(async () => { const n = await api.claimInvite(code); clearInvite(); closeModal(); await refresh(); toast(`Pronto! Sua conta está ligada a ${n}.`); }) }, `Sou ${info.nick}`))));
 }
 
 async function loadMods() {
@@ -948,6 +993,7 @@ async function loadMods() {
   api.onChange(refresh);
   await refresh();
   startTicker();
+  handleInvite();
   const id = location.hash.slice(1);
   if (SECTIONS.includes(id)) requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
 })();
