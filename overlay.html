@@ -158,6 +158,13 @@ body.edit .wg.sel .tagname,body.edit .wg:hover .tagname{display:block}
 .chk{display:inline-flex;align-items:center;gap:6px;padding:0 8px;min-height:36px;background:#141d17;cursor:pointer;font:700 15px var(--cond);text-transform:uppercase}
 .chk input{width:18px;height:18px;accent-color:var(--orange)}
 #bar .r2{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:8px 16px;border-top:1px solid rgba(243,234,216,.08);font-size:14px;color:var(--muted)}
+#bar .r3{padding:8px 16px;border-top:1px solid rgba(243,234,216,.08);font-size:14px;max-height:46vh;overflow:auto}
+#bar .r3 summary{cursor:pointer;font:800 16px var(--cond);text-transform:uppercase;color:var(--mustard);min-height:30px;display:flex;align-items:center}
+#bar .r3 p{margin:6px 0 10px;max-width:900px}
+#bar .muted{color:var(--muted)}
+#bar .pieces{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+#bar .piece{display:grid;gap:4px;background:#141d17;padding:10px 12px}
+#bar .piece b{font:800 17px var(--cond);text-transform:uppercase}
 #bar code{background:#141d17;padding:4px 8px;color:var(--ink);font-size:13px;word-break:break-all}
 .dirty{color:var(--mustard);font:800 14px var(--cond);text-transform:uppercase}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:40;background:var(--ink);color:var(--bg);font:700 17px var(--cond);padding:12px 20px;border-left:6px solid var(--orange)}
@@ -187,6 +194,9 @@ body.edit .wg.sel .tagname,body.edit .wg:hover .tagname{display:block}
    overlay.html#vertical          → fonte de navegador 1080×1920 (live em pé)
    overlay.html#editar-horizontal → editor (arrastar, redimensionar, ligar/desligar peças)
    overlay.html#editar-vertical
+   overlay.html#peca-placar       → UMA peça só, para virar uma fonte separada no OBS
+                                     (peças: placar, proximos, checkin, rodada, info, marca, alerta)
+   overlay.html#peca-placar-exemplo → a mesma peça com dados de exemplo (para posicionar)
    ========================================================================= */
 const FORMATS = { horizontal: { W: 1920, H: 1080, label: 'Horizontal 16:9' }, vertical: { W: 1080, H: 1920, label: 'Vertical 9:16' } };
 // áreas que a interface do TikTok costuma cobrir na live em pé (aproximado)
@@ -219,11 +229,19 @@ const WIDGETS = {
 function parseMode() {
   let hsh = location.hash.slice(1);
   if (!hsh) { try { hsh = sessionStorage.getItem('copaOverlayMode') || ''; sessionStorage.removeItem('copaOverlayMode'); } catch {} }
+  const pm = hsh.match(/^peca-([a-z]+?)(-exemplo)?$/);
+  if (pm && WIDGETS[pm[1]]) return { edit: false, fmt: 'horizontal', single: pm[1], sample: !!pm[2] };
   const edit = hsh.startsWith('editar');
   const fmt = hsh.endsWith('vertical') ? 'vertical' : 'horizontal';
-  return { edit, fmt };
+  return { edit, fmt, single: null, sample: false };
 }
 let MODE = parseMode();
+const preview = () => MODE.edit || MODE.sample;
+// largura natural de cada peça (px) e a margem em volta, usada no modo "uma peça por fonte"
+const PIECE_W = { placar: 820, proximos: 520, checkin: 860, rodada: 440, info: 1100, marca: 260, alerta: 900 };
+const PIECE_H = { placar: 150, proximos: 200, checkin: 600, rodada: 570, info: 60, marca: 270, alerta: 400 };  // altura máxima esperada (16 jogadores, 8 jogos, alerta de campeão)
+const PAD = 24;
+function pieceUrl(k, ex) { return location.href.split('#')[0] + '#peca-' + k + (ex ? '-exemplo' : ''); }
 let draft = null, dirty = false, sel = null, bgUrl = '', fit = 1;
 let prev = null, alertQ = [], alertNow = null, alertT = null, testAlert = false;
 
@@ -264,7 +282,7 @@ function sampleState() {
   return { players, matches };
 }
 function withSample(fn) {
-  if (!MODE.edit || S.matches.some((m) => m.p1 && m.p2)) return fn();
+  if (!preview() || (!MODE.sample && S.matches.some((m) => m.p1 && m.p2))) return fn();
   const real = { players: S.players, matches: S.matches }, ex = sampleState();
   S.players = ex.players; S.matches = ex.matches;
   try { return fn(); } finally { S.players = real.players; S.matches = real.matches; }
@@ -274,7 +292,7 @@ function sampleMatch() {
   return m ? { ...m, s1: 4, s2: 3, status: 'ao_vivo' } : { id: 'x', round: 1, slot: 1, p1: null, p2: null, s1: 4, s2: 3, status: 'ao_vivo' };
 }
 function wPlacar() {
-  const m = liveMatch() || (MODE.edit ? sampleMatch() : null); if (!m) return null;
+  const m = liveMatch() || (preview() ? sampleMatch() : null); if (!m) return null;
   const sd = seedsMap(), t = ft(S.settings), a = m.s1 ?? 0, b = m.s2 ?? 0;
   const bar = (v, r) => h('div', { class: 'bar' + (r ? ' r' : ''), style: `--n:${t}` }, Array.from({ length: t }, (_, i) => h('i', { class: (r ? i >= t - v : i < v) ? 'a' : '' })));
   return h('div', { class: 'placar' },
@@ -288,13 +306,13 @@ function wPlacar() {
 }
 function seedsMap() { const map = {}; S.matches.filter((m) => m.round === 1).forEach((m) => { if (m.p1) map[m.p1] = m.slot * 2 - 1; if (m.p2) map[m.p2] = m.slot * 2; }); return map; }
 function wProximos() {
-  let list = upcoming(2); if (!list.length && MODE.edit) list = S.matches.filter((m) => m.p1 && m.p2).sort(matchOrder).slice(1, 3);
+  let list = upcoming(2); if (!list.length && preview()) list = S.matches.filter((m) => m.p1 && m.p2).sort(matchOrder).slice(1, 3);
   if (!list.length) return null;
   return h('div', { class: 'prox' }, h('div', { class: 'h kick' }, 'A seguir'),
     list.map((m) => h('div', { class: 'row' }, h('div', { class: 'p' }, nick(m.p1)), h('div', { class: 'x' }, 'x'), h('div', { class: 'p r' }, nick(m.p2)), h('div', { class: 'meta' }, `${ROUND_NAMES[m.round]} · jogo ${m.slot}`))));
 }
 function wCheckin() {
-  if (!inCheckin() && !MODE.edit) return null;
+  if (!inCheckin() && !preview()) return null;
   const w = checkinWindow(S.settings);
   const ap = approved().slice().sort((a, b) => (seedsMap()[a.id] || 99) - (seedsMap()[b.id] || 99) || a.nick.localeCompare(b.nick));
   const n = ap.filter((p) => p.checked_in).length, ro = reserves().filter((p) => p.checked_in);
@@ -319,7 +337,7 @@ function wInfo() {
 }
 function wMarca() { return h('div', { class: 'marca' }, h('img', { src: 'logo-copa.webp', alt: 'Copa Madeiras 1v1' })); }
 function wAlerta() {
-  const a = alertNow || (MODE.edit && testAlert ? { type: 'win', k: 'Avançou para as quartas', big: approved()[0]?.nick || 'Jogador', sub: '7 x 4' } : null);
+  const a = alertNow || ((MODE.edit && testAlert) || MODE.sample ? { type: 'win', k: 'Avançou para as quartas', big: approved()[0]?.nick || 'Jogador', sub: '7 x 4' } : null);
   if (!a) return MODE.edit ? h('div', { class: 'al' }, h('div', { class: 'card win', style: 'animation:none;opacity:.6' }, h('div', { class: 'k' }, 'Área dos alertas'), h('div', { class: 'big', style: 'font-size:54px' }, 'Fulano avançou'), h('div', { class: 'sub' }, 'Use “Testar alerta” para ver'))) : null;
   return h('div', { class: 'al' }, h('div', { class: 'card ' + a.type },
     a.type === 'champ' ? h('img', { class: 'cup', src: 'trofeu.webp', alt: '' }) : null,
@@ -352,7 +370,13 @@ function pumpAlerts() {
 
 /* ---------- desenho ---------- */
 function applyFit() {
-  const f = FORMATS[MODE.fmt], st = $('#stage');
+  const st = $('#stage');
+  if (MODE.single) {
+    const w = PIECE_W[MODE.single] + PAD * 2;
+    st.style.width = w + 'px'; st.style.height = (PIECE_H[MODE.single] + PAD * 2) + 'px';
+    fit = innerWidth / w; st.style.transform = `scale(${fit})`; return;
+  }
+  const f = FORMATS[MODE.fmt];
   st.style.width = f.W + 'px'; st.style.height = f.H + 'px';
   const bar = MODE.edit ? $('#bar').offsetHeight : 0;
   document.body.style.setProperty('--barh', bar + 'px');
@@ -364,8 +388,14 @@ function applyFit() {
 const lastScores = {};
 function paint() {
   if (!S) return;
-  const lay = MODE.edit ? draft : layoutFor(MODE.fmt);
   const st = $('#stage'); st.replaceChildren();
+  if (MODE.single) {
+    const k = MODE.single, inner = RENDER[k]();
+    st.append(h('div', { class: 'wg' + (inner ? '' : ' off'), 'data-k': k, style: `left:${PAD}px;top:${PAD}px` }, inner));
+    st.querySelectorAll('[data-sc]').forEach((n) => { const [id, side, v] = n.dataset.sc.split(':'); const key = id + side; if (lastScores[key] != null && lastScores[key] !== v) n.classList.add('pop'); lastScores[key] = v; });
+    return;
+  }
+  const lay = MODE.edit ? draft : layoutFor(MODE.fmt);
   if (MODE.edit && MODE.fmt === 'vertical') SAFE_V.forEach((z) => st.append(h('div', { class: 'safe', style: `left:${z.x}px;top:${z.y}px;width:${z.w}px;height:${z.h}px` }, h('span', null, z.t))));
   for (const k of Object.keys(WIDGETS)) {
     const L = lay[k]; if (!L.on) continue;
@@ -413,8 +443,14 @@ function renderBar() {
         h('button', { class: 'b ghost', onclick: () => { testAlert = !testAlert; paint(); } }, testAlert ? 'Esconder alerta' : 'Testar alerta'),
         h('button', { class: 'b ghost', onclick: () => { draft = JSON.parse(JSON.stringify(DEFAULTS[MODE.fmt])); markDirty(); paint(); } }, 'Posições padrão'),
         h('button', { class: 'b pri', onclick: save }, 'Salvar layout'), dirty ? h('span', { class: 'dirty' }, 'Não salvo') : null)),
+    h('details', { class: 'r3', ontoggle: () => applyFit() },
+      h('summary', null, 'Links separados: uma peça por fonte (recomendado)'),
+      h('p', { class: 'muted' }, 'Cada peça vira uma fonte de navegador própria no OBS / TikTok LIVE Studio: você posiciona, redimensiona e liga/desliga por cena lá mesmo. A peça se ajusta à largura que você der para a fonte. O link “exemplo” mostra dados fictícios, só para ver como fica.'),
+      h('div', { class: 'pieces' }, Object.entries(WIDGETS).map(([k, w]) => h('div', { class: 'piece' },
+        h('b', null, w.name), h('span', { class: 'muted' }, `${w.hint} · fonte ${PIECE_W[k] + PAD * 2}×${PIECE_H[k] + PAD * 2}`),
+        h('div', { class: 'grp' }, h('button', { class: 'b', onclick: () => copy(pieceUrl(k)) }, 'Copiar link'), h('a', { class: 'b ghost', href: pieceUrl(k, true), target: '_blank', rel: 'noopener' }, 'Ver exemplo')))))),
     h('div', { class: 'r2' },
-      h('span', null, `Fonte de navegador ${f.W}×${f.H}:`), h('code', null, obsUrl(MODE.fmt)),
+      h('span', null, `Cena inteira numa fonte só, ${f.W}×${f.H}:`), h('code', null, obsUrl(MODE.fmt)),
       h('button', { class: 'b', onclick: () => copy(obsUrl(MODE.fmt)) }, 'Copiar link'),
       h('span', { class: 'help' }, 'Arraste as peças; puxe o canto amarelo para mudar o tamanho. Setas movem a peça selecionada, + e − mudam o tamanho.')));
   setBg();
@@ -464,7 +500,7 @@ addEventListener('keydown', (e) => {
 function setupMode() {
   document.body.classList.toggle('edit', MODE.edit);
   $('#bar').hidden = !MODE.edit; $('#gate').hidden = true;
-  document.title = MODE.edit ? 'Editor do overlay · Copa Madeiras' : 'Overlay · Copa Madeiras';
+  document.title = MODE.edit ? 'Editor do overlay · Copa Madeiras' : MODE.single ? `${WIDGETS[MODE.single].name} · Overlay` : 'Overlay · Copa Madeiras';
 }
 
 /* ---------- início ---------- */

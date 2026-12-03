@@ -930,8 +930,28 @@ function renderAdmin() {
       h('p', { class: 'muted small', style: 'margin-top:0' }, 'Placar, “a seguir”, check-in, rodada e alertas que se atualizam sozinhos conforme você lança os resultados aqui. Funciona no OBS (Fonte → Navegador) e no TikTok LIVE Studio (Adicionar fonte → Link). Live feita só pelo celular não aceita overlay.'),
       h('div', { class: 'acts' },
         h('a', { class: 'btn sm', href: 'overlay.html#editar-horizontal' }, 'Editar overlay horizontal'),
-        h('a', { class: 'btn sm dark', href: 'overlay.html#editar-vertical' }, 'Editar overlay vertical'))),
+        h('a', { class: 'btn sm dark', href: 'overlay.html#editar-vertical' }, 'Editar overlay vertical'),
+        h('button', { class: 'btn sm line', onclick: piecesModal }, 'Links por peça'))),
     h('div', { class: 'panel mt', style: 'margin-bottom:40px' }, h('h3', null, 'Configurações do campeonato'), settingsForm())));
+}
+
+/* ---- overlay: um link por peça ---- */
+const PIECES = [
+  ['placar', 'Placar do confronto', 'aparece quando um confronto está ao vivo', '868×198'],
+  ['proximos', 'A seguir', 'os próximos dois confrontos', '568×248'],
+  ['checkin', 'Check-in', 'só durante a janela de check-in', '908×648'],
+  ['rodada', 'Rodada atual', 'resultados da rodada em andamento', '488×618'],
+  ['info', 'Faixa de informações', 'prêmio, formato e link do site', '1148×108'],
+  ['marca', 'Logo da copa', 'marca d’água', '308×318'],
+  ['alerta', 'Alertas', 'vitória, W.O., reserva e campeão', '948×448'],
+];
+function piecesModal() {
+  const base = location.origin + location.pathname.replace(/[^/]*$/, '') + 'overlay.html#peca-';
+  openModal('Overlay: um link por peça', h('div', null,
+    h('p', { class: 'muted', style: 'margin-top:0' }, 'Cada link vira uma fonte de navegador separada no OBS (Fontes → Navegador) ou no TikTok LIVE Studio (Adicionar fonte → Link). Posicione e redimensione cada uma lá; a peça acompanha a largura da fonte. O tamanho sugerido já tem espaço para o maior caso. “Exemplo” mostra dados fictícios.'),
+    PIECES.map(([k, n, d, sz]) => h('div', { class: 'req' },
+      h('div', null, h('div', { class: 'n' }, n), h('div', { class: 'muted small' }, `${d} · fonte ${sz}`)),
+      h('div', { class: 'acts' }, h('button', { class: 'btn xs', onclick: () => copyText(base + k, 'Link copiado.') }, 'Copiar link'), h('a', { class: 'btn xs dark', href: base + k + '-exemplo', target: '_blank', rel: 'noopener' }, 'Exemplo'))))));
 }
 
 /* ---- convites ---- */

@@ -68,7 +68,8 @@ Painel do admin → **Overlay da live** → "Editar overlay horizontal" ou "vert
 
 - **Peças:** placar do confronto ao vivo (com barrinhas até 7), "a seguir", check-in (só aparece na janela de check-in, com contagem regressiva e quem já confirmou), rodada atual, faixa de informações, troféu e alertas automáticos (vitória, W.O., reserva entrou, campeão).
 - **Editor:** arraste cada peça, puxe o canto amarelo para redimensionar, ligue/desligue peças e clique em **Salvar layout**. A live atualiza na hora. Dá para carregar um print da live como fundo para encaixar sem cobrir o HUD do jogo. No vertical, as áreas vermelhas mostram onde a interface do TikTok costuma ficar.
-- **Na transmissão:** copie o link mostrado no editor.
+- **Um link por peça (recomendado):** Painel → Overlay da live → **Links por peça** (ou no editor, "Links separados"). Cada peça vira uma fonte de navegador própria, que você posiciona, redimensiona e liga/desliga por cena no OBS/TikTok LIVE Studio. A peça acompanha a largura da fonte; o tamanho sugerido já cobre o maior caso. Formato: `overlay.html#peca-placar` (placar, proximos, checkin, rodada, info, marca, alerta). Acrescente `-exemplo` (`#peca-placar-exemplo`) para ver com dados fictícios.
+- **Ou a cena inteira numa fonte só:** copie o link mostrado no editor.
   - OBS: Fontes → + → **Navegador** → cole o link → 1920×1080 (ou 1080×1920 no vertical).
   - TikTok LIVE Studio: Adicionar fonte → **Link** → cole o link.
   - Live feita só pelo app do celular não aceita overlay; precisa transmitir pelo computador.
