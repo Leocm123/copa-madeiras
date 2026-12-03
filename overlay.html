@@ -175,6 +175,9 @@ body.edit .wg.sel .tagname,body.edit .wg:hover .tagname{display:block}
 .gate p{color:var(--muted);margin:0 0 16px}
 .gate .acts{display:flex;gap:8px;flex-wrap:wrap}
 .help{max-width:420px}
+.exbar{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:10px 14px;background:#0c120e;border-top:2px solid var(--mustard);font:700 15px var(--cond);text-transform:uppercase;color:var(--ink)}
+.exbar .muted{color:var(--muted);font-weight:600;text-transform:none;font-family:'Barlow',sans-serif;font-size:14px}
+body.sample{background:repeating-conic-gradient(#18211b 0 25%,#121a15 0 50%) 0 0/40px 40px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -183,6 +186,7 @@ body.edit .wg.sel .tagname,body.edit .wg:hover .tagname{display:block}
 <div id="viewport"><div id="stage"></div></div>
 <div class="toast" id="toast" role="status" hidden></div>
 <div class="gate" id="gate" hidden></div>
+<div class="exbar" id="exbar" hidden><button class="b" id="exBack">← Voltar</button><span id="exName"></span><span class="muted">exemplo com dados fictícios · o link da live é sem “-exemplo”</span></div>
 
 <script>var IS_OVERLAY = true;</script>
 <script src="config.js"></script>
@@ -499,9 +503,17 @@ addEventListener('keydown', (e) => {
 
 function setupMode() {
   document.body.classList.toggle('edit', MODE.edit);
+  document.body.classList.toggle('sample', !!MODE.sample);
+  $('#exbar').hidden = !MODE.sample;
+  if (MODE.sample) $('#exName').textContent = WIDGETS[MODE.single].name;
   $('#bar').hidden = !MODE.edit; $('#gate').hidden = true;
   document.title = MODE.edit ? 'Editor do overlay · Copa Madeiras' : MODE.single ? `${WIDGETS[MODE.single].name} · Overlay` : 'Overlay · Copa Madeiras';
 }
+
+$('#exBack').addEventListener('click', () => {
+  // abriu em aba nova (site real): fecha; abriu na mesma janela (ex.: artefato): volta
+  if (history.length > 1) history.back(); else { try { window.close(); } catch {} location.href = 'index.html#painel'; }
+});
 
 /* ---------- início ---------- */
 (async function boot() {
