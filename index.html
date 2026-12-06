@@ -516,6 +516,7 @@ function renderHero() {
   const acts = [];
   const open = openSpots();
   if (st.registrationsOpen) acts.push(h('button', { class: 'btn', onclick: () => goTo('inscricao') }, open ? (open === 1 ? 'Pegar a última vaga' : `Inscrever-se · ${open} vagas`) : 'Entrar como reserva'));
+  if (safeUrl(st.discordInvite)) acts.push(h('a', { class: 'btn discord', href: st.discordInvite, target: '_blank', rel: 'noopener' }, 'Entrar no Discord'));
   liveLinks(st).forEach(([n, u], i) => acts.push(h('a', { class: 'btn ' + (i ? 'dark' : 'alt'), href: u, target: '_blank', rel: 'noopener' }, icon('play'), 'Live no ' + n)));
   acts.push(h('button', { class: 'btn line', onclick: () => goTo('chave') }, 'Ver a chave'));
   $('#heroActions').replaceChildren(...acts);
@@ -672,7 +673,8 @@ function renderPrizes() {
       h('div', { class: 'times', style: 'margin-top:14px' },
         h('span', { class: 'time' }, 'Check-in', h('b', null, `${st.checkin || '19:00'}–${st.checkinEnd || '19:45'}`)),
         h('span', { class: 'time' }, '1ª batalha', h('b', null, st.start || '20:00')),
-        h('span', { class: 'time' }, 'Primeiro a', h('b', null, ft(st)))),
+        h('span', { class: 'time' }, 'Primeiro a', h('b', null, ft(st))),
+        safeUrl(st.discordInvite) ? h('a', { class: 'time', href: st.discordInvite, target: '_blank', rel: 'noopener', style: 'color:inherit;text-decoration:none;background:#5865f2' }, 'Onde', h('b', null, 'Discord')) : null),
       (st.rules || []).length ? h('ol', { class: 'rules' }, st.rules.map((r) => h('li', null, r))) : h('div', { class: 'empty' }, 'Regras em breve.'))));
 }
 
@@ -697,7 +699,8 @@ function renderSignup() {
       ? h('div', { class: 's ci done' }, h('span', { class: 'st on' }, 'Presença confirmada'))
       : ciOpen ? h('div', { class: 's ci' }, h('button', { class: 'btn ok', onclick: () => run(() => api.checkIn(), 'Presença confirmada. Boa sorte!') }, 'Confirmar presença'))
       : h('div', { class: 's ci muted small' }, w && now < w.open ? `O botão de check-in aparece aqui em ${fmtDate(st.date)}, às ${st.checkin || '19:00'}.` : 'O check-in já foi encerrado.');
-    body = h('div', { class: 'panel mine' }, h('div', { class: 'n', title: p.nick }, p.nick), h('span', { class: 'chip ' + s.cls }, s.label), h('div', { class: 's' }, msg), ciBox,
+    const dc = canCheck && safeUrl(st.discordInvite) ? h('div', { class: 's ci' }, h('p', { style: 'margin:0 0 10px' }, 'O campeonato acontece no Discord: avisos, chamada dos confrontos e suporte ficam lá. Entre antes do dia.'), h('a', { class: 'btn discord sm', href: st.discordInvite, target: '_blank', rel: 'noopener' }, 'Entrar no Discord')) : null;
+    body = h('div', { class: 'panel mine' }, h('div', { class: 'n', title: p.nick }, p.nick), h('span', { class: 'chip ' + s.cls }, s.label), h('div', { class: 's' }, msg), dc, ciBox,
       p.status === 'pendente' ? h('div', { class: 's' }, h('button', { class: 'btn xs dark', onclick: async () => { if (await confirmBox('Cancelar inscrição', 'Quer mesmo cancelar sua inscrição?', 'Cancelar inscrição', true)) run(() => api.cancelRegistration(p.id), 'Inscrição cancelada.'); } }, 'Cancelar inscrição')) : null);
   } else if (!st.registrationsOpen) {
     body = h('div', { class: 'panel' }, h('h3', null, 'Inscrições encerradas'), h('p', { class: 'muted', style: 'margin:0' }, 'Acompanhe a chave por aqui e pela live.'));
@@ -858,6 +861,7 @@ function settingsForm() {
       h('label', { class: 'f' }, h('span', null, 'Vitórias para fechar'), h('input', { type: 'number', name: 'firstTo', min: 1, max: 30, value: ft(st) })),
       h('label', { class: 'f' }, h('span', null, 'Live no TikTok'), h('input', { type: 'url', name: 'liveTiktok', value: st.liveTiktok || st.live || '', placeholder: 'https://www.tiktok.com/@…/live' })),
       h('label', { class: 'f' }, h('span', null, 'Live no YouTube'), h('input', { type: 'url', name: 'liveYoutube', value: st.liveYoutube || '', placeholder: 'https://www.youtube.com/@…/live' }))),
+    h('label', { class: 'f' }, h('span', null, 'Discord do campeonato'), h('input', { type: 'url', name: 'discordInvite', value: st.discordInvite || '', placeholder: 'https://discord.gg/…' }), h('small', null, 'Aparece no topo do site e para quem está confirmado ou é reserva. Use um convite que não expira.')),
     h('label', { class: 'f' }, h('span', null, 'Premiação'), h('textarea', { name: 'prizes', style: 'min-height:96px' }, (st.prizes || []).map((p) => `${p.place} | ${p.prize}`).join('\n')), h('small', null, 'Uma por linha: colocação | prêmio. Com um prêmio só, aparece o card do campeão; com três ou mais, vira pódio.')),
     h('label', { class: 'f' }, h('span', null, 'Regras'), h('textarea', { name: 'rules' }, (st.rules || []).join('\n')), h('small', null, 'Uma regra por linha.')),
     h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'open', checked: !!st.registrationsOpen }), h('span', null, 'Inscrições abertas')),
@@ -866,11 +870,11 @@ function settingsForm() {
     const lines = (t) => t.split('\n').map((x) => x.trim()).filter(Boolean);
     const data = {
       ...st, name: clean(f.tname.value, 60) || DEFAULT_SETTINGS.name, date: f.date.value, checkin: f.checkin.value || '19:00', checkinEnd: f.checkinEnd.value || '19:45', start: f.start.value || '20:00',
-      firstTo: Math.max(1, Math.min(30, parseInt(f.firstTo.value, 10) || 7)), liveTiktok: safeUrl(f.liveTiktok.value.trim()), liveYoutube: safeUrl(f.liveYoutube.value.trim()), live: '', registrationsOpen: f.open.checked,
+      firstTo: Math.max(1, Math.min(30, parseInt(f.firstTo.value, 10) || 7)), liveTiktok: safeUrl(f.liveTiktok.value.trim()), liveYoutube: safeUrl(f.liveYoutube.value.trim()), discordInvite: safeUrl(f.discordInvite.value.trim()), live: '', registrationsOpen: f.open.checked,
       prizes: lines(f.prizes.value).slice(0, 10).map((l, i) => { const [a, ...b] = l.split('|'); return b.length ? { place: clean(a, 30) || `${i + 1}º lugar`, prize: clean(b.join('|'), 120) } : { place: `${i + 1}º lugar`, prize: clean(a, 120) }; }),
       rules: lines(f.rules.value).slice(0, 30).map((r) => clean(r, 300)),
     };
-    if ((f.liveTiktok.value.trim() && !data.liveTiktok) || (f.liveYoutube.value.trim() && !data.liveYoutube)) return toast('Os links da live precisam começar com https://', true);
+    if ((f.liveTiktok.value.trim() && !data.liveTiktok) || (f.liveYoutube.value.trim() && !data.liveYoutube) || (f.discordInvite.value.trim() && !data.discordInvite)) return toast('Os links precisam começar com https://', true);
     run(() => api.saveSettings(data), 'Configurações salvas.');
   };
   return f;

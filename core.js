@@ -22,6 +22,7 @@ const DEFAULT_SETTINGS = {
   registrationsOpen: true,
   liveTiktok: '',
   liveYoutube: '',
+  discordInvite: 'https://discord.gg/czscH9uZS',   // servidor do Discord onde o campeonato acontece
   prizes: [
     { place: '1º lugar', prize: 'Skin de 1.500 V-Bucks' },
   ],
