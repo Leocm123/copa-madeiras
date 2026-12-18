@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Copa Madeiras</title>
 <meta name="description" content="Campeonato de Fortnite 1v1 do Raphael Madeiras: chave ao vivo, inscrições e premiação.">
+<meta name="author" content="Leonardo Camilotti Moreno (github.com/Leocm123)">
 <meta name="theme-color" content="#0c120e">
 <link rel="artifact-thumbnail" href="compartilhar.jpg">
 <meta property="og:title" content="Copa Madeiras 1v1">
@@ -292,6 +293,8 @@ footer{padding:28px 0 44px;color:var(--dim);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .foot-brand{display:inline-flex;align-items:center;gap:12px}
 .foot-brand img{width:56px;height:auto}
+.foot-site{color:var(--ink);font:700 16px var(--cond);text-transform:uppercase;text-decoration:none;border-bottom:2px solid currentColor;padding-bottom:2px}.foot-site:hover{color:#EE8A2A}
+.foot-assina{justify-content:flex-end!important;margin-top:14px}.foot-assina a{color:var(--dim);opacity:.45;font-size:11px;letter-spacing:.5px;text-decoration:none;transition:opacity .25s,color .25s}.foot-assina a:hover,.foot-assina a:focus-visible{opacity:1;color:#EE8A2A}
 
 @media (max-width:900px){
   .hero-row{grid-template-columns:1fr}
@@ -364,7 +367,7 @@ footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:1
 
 <div id="painel" hidden></div>
 
-<footer><div class="wrap"><span class="foot-brand"><img src="logo-copa.webp" alt="" width="56" height="57">Copa Madeiras · comunidade do Raphael Madeiras no TikTok</span><span id="footNote"></span></div></footer>
+<footer><div class="wrap"><span class="foot-brand"><img src="logo-copa.webp" alt="" width="56" height="57">Copa Madeiras · comunidade do Rapha Madeiras</span><span id="footNote"></span><a class="foot-site" href="https://rapha-madeiras.vercel.app" target="_blank" rel="noopener">Conheça o site do Rapha ↗</a></div><div class="wrap foot-assina"><a href="https://github.com/Leocm123" target="_blank" rel="noopener">site por Moreno</a></div></footer>
 
 <div class="modal-bg" id="modalBg" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
@@ -532,7 +535,7 @@ function renderHero() {
   // canais: Discord + lives, numa linha menor separada das ações
   const chans = [];
   if (safeUrl(st.discordInvite)) chans.push(['Discord', st.discordInvite, '#5865f2', 'chat', 'Discord do campeonato']);
-  liveLinks(st).forEach(([n, u]) => chans.push([n, u, n === 'YouTube' ? '#ff3b30' : '#ff2d55', 'play', 'Live no ' + n]));
+  liveLinks(st).forEach(([n, u]) => chans.push([n, u, n === 'YouTube' ? '#ff3b30' : n === 'Twitch' ? '#9146ff' : '#ff2d55', 'play', 'Live no ' + n]));
   const fol = $('#heroFollow');
   fol.hidden = !chans.length; fol.style.setProperty('--n', chans.length);
   fol.replaceChildren(h('span', { class: 'lbl' }, 'Acompanhe ao vivo:'),
@@ -877,7 +880,8 @@ function settingsForm() {
     h('div', { class: 'row2' },
       h('label', { class: 'f' }, h('span', null, 'Vitórias para fechar'), h('input', { type: 'number', name: 'firstTo', min: 1, max: 30, value: ft(st) })),
       h('label', { class: 'f' }, h('span', null, 'Live no TikTok'), h('input', { type: 'url', name: 'liveTiktok', value: st.liveTiktok || st.live || '', placeholder: 'https://www.tiktok.com/@…/live' })),
-      h('label', { class: 'f' }, h('span', null, 'Live no YouTube'), h('input', { type: 'url', name: 'liveYoutube', value: st.liveYoutube || '', placeholder: 'https://www.youtube.com/@…/live' }))),
+      h('label', { class: 'f' }, h('span', null, 'Live no YouTube'), h('input', { type: 'url', name: 'liveYoutube', value: st.liveYoutube || '', placeholder: 'https://www.youtube.com/@…/live' })),
+      h('label', { class: 'f' }, h('span', null, 'Live na Twitch'), h('input', { type: 'url', name: 'liveTwitch', value: st.liveTwitch || '', placeholder: 'https://twitch.tv/…' }))),
     h('label', { class: 'f' }, h('span', null, 'Discord do campeonato'), h('input', { type: 'url', name: 'discordInvite', value: st.discordInvite || '', placeholder: 'https://discord.gg/…' }), h('small', null, 'Aparece no topo do site e para quem está confirmado ou é reserva. Use um convite que não expira.')),
     h('label', { class: 'f' }, h('span', null, 'Premiação'), h('textarea', { name: 'prizes', style: 'min-height:96px' }, (st.prizes || []).map((p) => `${p.place} | ${p.prize}`).join('\n')), h('small', null, 'Uma por linha: colocação | prêmio. Com um prêmio só, aparece o card do campeão; com três ou mais, vira pódio.')),
     h('label', { class: 'f' }, h('span', null, 'Regras'), h('textarea', { name: 'rules' }, (st.rules || []).join('\n')), h('small', null, 'Uma regra por linha.')),
@@ -887,11 +891,11 @@ function settingsForm() {
     const lines = (t) => t.split('\n').map((x) => x.trim()).filter(Boolean);
     const data = {
       ...st, name: clean(f.tname.value, 60) || DEFAULT_SETTINGS.name, date: f.date.value, checkin: f.checkin.value || '19:00', checkinEnd: f.checkinEnd.value || '19:45', start: f.start.value || '20:00',
-      firstTo: Math.max(1, Math.min(30, parseInt(f.firstTo.value, 10) || 7)), liveTiktok: safeUrl(f.liveTiktok.value.trim()), liveYoutube: safeUrl(f.liveYoutube.value.trim()), discordInvite: safeUrl(f.discordInvite.value.trim()), live: '', registrationsOpen: f.open.checked,
+      firstTo: Math.max(1, Math.min(30, parseInt(f.firstTo.value, 10) || 7)), liveTiktok: safeUrl(f.liveTiktok.value.trim()), liveYoutube: safeUrl(f.liveYoutube.value.trim()), liveTwitch: safeUrl(f.liveTwitch.value.trim()), discordInvite: safeUrl(f.discordInvite.value.trim()), live: '', registrationsOpen: f.open.checked,
       prizes: lines(f.prizes.value).slice(0, 10).map((l, i) => { const [a, ...b] = l.split('|'); return b.length ? { place: clean(a, 30) || `${i + 1}º lugar`, prize: clean(b.join('|'), 120) } : { place: `${i + 1}º lugar`, prize: clean(a, 120) }; }),
       rules: lines(f.rules.value).slice(0, 30).map((r) => clean(r, 300)),
     };
-    if ((f.liveTiktok.value.trim() && !data.liveTiktok) || (f.liveYoutube.value.trim() && !data.liveYoutube) || (f.discordInvite.value.trim() && !data.discordInvite)) return toast('Os links precisam começar com https://', true);
+    if ((f.liveTiktok.value.trim() && !data.liveTiktok) || (f.liveYoutube.value.trim() && !data.liveYoutube) || (f.liveTwitch.value.trim() && !data.liveTwitch) || (f.discordInvite.value.trim() && !data.discordInvite)) return toast('Os links precisam começar com https://', true);
     run(() => api.saveSettings(data), 'Configurações salvas.');
   };
   return f;

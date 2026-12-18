@@ -22,6 +22,7 @@ const DEFAULT_SETTINGS = {
   registrationsOpen: true,
   liveTiktok: '',
   liveYoutube: '',
+  liveTwitch: '',
   discordInvite: 'https://discord.gg/czscH9uZS',   // servidor do Discord onde o campeonato acontece
   prizes: [
     { place: '1º lugar', prize: 'Skin de 1.500 V-Bucks' },
@@ -42,6 +43,7 @@ const fmtLabel = (st) => `Primeiro a ${ft(st)} vitórias`;
 const liveLinks = (st) => [
   ['TikTok', safeUrl(st.liveTiktok || st.live)],
   ['YouTube', safeUrl(st.liveYoutube)],
+  ['Twitch', safeUrl(st.liveTwitch)],
 ].filter(([, u]) => u);
 function checkinWindow(st) {
   if (!st.date) return null;
